@@ -18,6 +18,8 @@ const CreaturePortraitScript = preload("res://scripts/ui/creature_portrait.gd")
 const CAMPKEEPER_POSITION: Vector2 = Vector2(920.0, 600.0)
 const FIELD_TONIC_ID: String = "item.field_tonic"
 const BOND_SEED_ID: String = "item.bond_seed"
+const FIELD_TONIC_COST: int = 20
+const BOND_SEED_COST: int = 25
 
 @onready var player: CharacterBody2D = $Player
 
@@ -405,6 +407,8 @@ func _build_ui() -> void:
 	inventory_body_label.custom_minimum_size = Vector2(480, 210)
 	inventory_box.add_child(inventory_body_label)
 	inventory_box.add_child(_make_button("Use Field Tonic", _on_field_tonic_pressed))
+	inventory_box.add_child(_make_button("Buy Field Tonic · %d credits" % FIELD_TONIC_COST, _on_buy_tonic_pressed))
+	inventory_box.add_child(_make_button("Buy Bond Seed · %d credits" % BOND_SEED_COST, _on_buy_seed_pressed))
 	inventory_box.add_child(_make_button("Close", _close_overlays))
 
 
@@ -890,6 +894,33 @@ func _on_field_tonic_pressed() -> void:
 	active["current_health"] = current + healed
 	team.update_creature(active)
 	status_message = "%s recovered %d health." % [str(active.get("nickname", "Your companion")), healed]
+	_save_game()
+	_refresh_hud()
+	_refresh_inventory()
+
+
+func _on_buy_tonic_pressed() -> void:
+	_purchase_item(FIELD_TONIC_ID, FIELD_TONIC_COST)
+
+
+func _on_buy_seed_pressed() -> void:
+	_purchase_item(BOND_SEED_ID, BOND_SEED_COST)
+
+
+func _purchase_item(item_id: String, cost: int) -> void:
+	if credits < cost:
+		status_message = "You need %d more credits for that item." % (cost - credits)
+		_refresh_hud()
+		return
+	if not inventory_service.add(item_id, 1):
+		status_message = "Your pack cannot hold any more of that item."
+		_refresh_hud()
+		return
+	credits -= cost
+	status_message = "Purchased %s for %d credits." % [
+		str(inventory_service.get_definition(item_id).get("name", item_id)),
+		cost
+	]
 	_save_game()
 	_refresh_hud()
 	_refresh_inventory()

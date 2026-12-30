@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "id": "creature.ripplet",
+  "name": "Ripplet",
+  "description": "A clear-water companion that gathers droplets into tiny floating rings.",
+  "elements": [
+    "tide"
+  ],
+  "base_stats": {
+    "health": 44,
+    "power": 34,
+    "guard": 42,
+    "focus": 58,
+    "resistance": 62,
+    "agility": 50
+  },
+  "learnset": [
+    {
+      "move_id": "move.river_ring",
+      "unlock_level": 1
+    }
+  ],
+  "height_m": 0.24,
+  "weight_kg": 2.8,
+  "tags": [
+    "tide",
+    "gentle",
+    "stream"
+  ]
+}

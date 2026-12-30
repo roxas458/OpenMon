@@ -3,8 +3,41 @@
   "id": "encounter.grove_edge",
   "name": "Grove Edge",
   "entries": [
-    { "species_id": "creature.mossbit", "weight": 50, "min_level": 2, "max_level": 3 },
-    { "species_id": "creature.pebblit", "weight": 30, "min_level": 2, "max_level": 4 },
-    { "species_id": "creature.breezlet", "weight": 20, "min_level": 2, "max_level": 3 }
+    {
+      "species_id": "creature.mossbit",
+      "weight": 22,
+      "min_level": 2,
+      "max_level": 4
+    },
+    {
+      "species_id": "creature.pebblit",
+      "weight": 18,
+      "min_level": 2,
+      "max_level": 4
+    },
+    {
+      "species_id": "creature.breezlet",
+      "weight": 18,
+      "min_level": 2,
+      "max_level": 4
+    },
+    {
+      "species_id": "creature.ripplet",
+      "weight": 16,
+      "min_level": 2,
+      "max_level": 4
+    },
+    {
+      "species_id": "creature.cindercub",
+      "weight": 12,
+      "min_level": 2,
+      "max_level": 3
+    },
+    {
+      "species_id": "creature.thornling",
+      "weight": 14,
+      "min_level": 2,
+      "max_level": 4
+    }
   ]
 }

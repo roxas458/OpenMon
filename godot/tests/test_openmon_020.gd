@@ -46,6 +46,7 @@ func _test_inventory() -> void:
 	assert(inventory.consume("item.field_tonic", 2))
 	assert(inventory.count("item.field_tonic") == 1)
 	assert(not inventory.consume("item.field_tonic", 2), "Inventory cannot consume more than it owns.")
+	assert(not inventory.add("item.field_tonic", 100), "Item stacks must respect their catalog maximum.")
 	var restored = InventoryServiceScript.new()
 	restored.configure(repository.items)
 	restored.load_data(inventory.to_dict())

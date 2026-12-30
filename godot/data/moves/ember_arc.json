@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "id": "move.ember_arc",
+  "name": "Ember Arc",
+  "description": "A short, bright arc of heat released in a controlled burst.",
+  "element": "ember",
+  "category": "focus",
+  "power": 54,
+  "accuracy": 90,
+  "uses": 15,
+  "priority": 0,
+  "tags": [
+    "ranged"
+  ]
+}

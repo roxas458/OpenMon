@@ -11,6 +11,12 @@ const PlayerTeamScript = preload("res://scripts/domain/team/player_team.gd")
 const EncounterServiceScript = preload("res://scripts/domain/encounters/encounter_service.gd")
 const BattleSessionScript = preload("res://scripts/domain/battle/battle_session.gd")
 const SaveServiceScript = preload("res://scripts/infrastructure/save_service.gd")
+const QuestServiceScript = preload("res://scripts/domain/progression/quest_service.gd")
+const InventoryServiceScript = preload("res://scripts/domain/inventory/inventory_service.gd")
+
+const CAMPKEEPER_POSITION: Vector2 = Vector2(920.0, 600.0)
+const FIELD_TONIC_ID: String = "item.field_tonic"
+const BOND_SEED_ID: String = "item.bond_seed"
 
 @onready var player: CharacterBody2D = $Player
 
@@ -18,6 +24,10 @@ var repository
 var team
 var encounter_service
 var battle_session
+var quest_service
+var inventory_service
+var credits: int = 0
+var capture_bonus: int = 0
 
 var next_instance_index: int = 1
 var encounter_count: int = 0
@@ -39,6 +49,11 @@ var battle_status_label: Label
 var battle_log_label: Label
 var battle_move_container: HBoxContainer
 var battle_action_container: HBoxContainer
+var journal_panel: PanelContainer
+var journal_body_label: Label
+var inventory_panel: PanelContainer
+var inventory_body_label: Label
+var context_hint_label: Label
 
 
 func _ready() -> void:
@@ -46,6 +61,8 @@ func _ready() -> void:
 	team = PlayerTeamScript.new()
 	encounter_service = EncounterServiceScript.new()
 	encounter_service.set_seed(Time.get_ticks_usec())
+	quest_service = QuestServiceScript.new()
+	inventory_service = InventoryServiceScript.new()
 
 	var load_result: Dictionary = repository.load_all()
 	if not load_result.get("ok", false):
@@ -55,6 +72,8 @@ func _ready() -> void:
 		_refresh_hud()
 		return
 
+	quest_service.configure(repository.quests)
+	inventory_service.configure(repository.items)
 	_load_or_create_profile()
 	_build_ui()
 	last_player_position = player.position
@@ -65,6 +84,19 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if battle_session != null or repository == null or repository.creatures.is_empty():
 		return
+
+	if journal_panel != null and journal_panel.visible:
+		return
+	if inventory_panel != null and inventory_panel.visible:
+		return
+	if Input.is_action_just_pressed("journal"):
+		_toggle_journal()
+		return
+	if Input.is_action_just_pressed("inventory"):
+		_toggle_inventory()
+		return
+	if Input.is_action_just_pressed("interact") and player.position.distance_to(CAMPKEEPER_POSITION) <= 92.0:
+		_interact_campkeeper()
 
 	_autosave_elapsed += delta
 	if _autosave_elapsed >= 20.0:
@@ -123,12 +155,28 @@ func _draw() -> void:
 		if flower_position.distance_to(Vector2(1740, 1120)) > 205.0:
 			draw_circle(flower_position, 3.0, Color(0.82, 0.79, 0.57, 0.8))
 
+	# Campkeeper Nara and the field station.
+	draw_rect(Rect2(Vector2(820.0, 510.0), Vector2(200.0, 64.0)), Color(0.29, 0.24, 0.16))
+	draw_rect(Rect2(Vector2(830.0, 518.0), Vector2(180.0, 48.0)), Color(0.48, 0.40, 0.27))
+	draw_rect(Rect2(Vector2(850.0, 532.0), Vector2(140.0, 8.0)), Color(0.66, 0.57, 0.38))
+	draw_circle(CAMPKEEPER_POSITION + Vector2(0, 15), 16.0, Color(0.04, 0.10, 0.08, 0.45))
+	draw_rect(Rect2(CAMPKEEPER_POSITION + Vector2(-10, -4), Vector2(20, 32)), Color(0.70, 0.52, 0.31))
+	draw_circle(CAMPKEEPER_POSITION + Vector2(0, -13), 11.0, Color(0.91, 0.72, 0.56))
+	draw_arc(CAMPKEEPER_POSITION + Vector2(0, -14), 11.0, PI, TAU, 20, Color(0.20, 0.16, 0.12), 4.0)
+	draw_rect(Rect2(CAMPKEEPER_POSITION + Vector2(-12, -25), Vector2(24, 6)), Color(0.21, 0.34, 0.27))
+
 
 func _load_or_create_profile() -> void:
 	var loaded: Dictionary = SaveServiceScript.load_profile()
 	if loaded.get("ok", false):
 		var profile: Dictionary = loaded.get("profile", {})
 		team.load_data(profile.get("team", {}))
+		quest_service.load_data(profile.get("quests", {}))
+		inventory_service.load_data(profile.get("inventory", {}))
+		credits = maxi(0, int(profile.get("credits", 0)))
+		if not profile.has("inventory"):
+			inventory_service.add(FIELD_TONIC_ID, 2)
+			inventory_service.add(BOND_SEED_ID, 1)
 		player_name = str(profile.get("player_name", "Ranger"))
 		current_location = str(profile.get("location", "Grove Edge"))
 		encounter_count = int(profile.get("encounter_count", 0))
@@ -141,8 +189,11 @@ func _load_or_create_profile() -> void:
 		status_message = "Welcome back, %s. Your progress was restored." % player_name
 	else:
 		player.position = Vector2(920.0, 730.0)
+		credits = 0
+		inventory_service.add(FIELD_TONIC_ID, 3)
+		inventory_service.add(BOND_SEED_ID, 2)
 		_add_starter_if_needed()
-		status_message = "Welcome to Grove Edge. Your adventure has begun."
+		status_message = "Welcome to Grove Edge. Find Nara at the field station to begin your first task."
 
 
 func _add_starter_if_needed() -> void:
@@ -188,7 +239,7 @@ func _build_ui() -> void:
 	team_panel.anchor_left = 0.69
 	team_panel.anchor_top = 0.02
 	team_panel.anchor_right = 0.98
-	team_panel.anchor_bottom = 0.22
+	team_panel.anchor_bottom = 0.30
 	root.add_child(team_panel)
 	var team_box := VBoxContainer.new()
 	team_box.add_theme_constant_override("separation", 5)
@@ -201,6 +252,11 @@ func _build_ui() -> void:
 	team_actions.add_child(_make_button("Switch", _switch_world_creature))
 	team_actions.add_child(_make_button("Rest", _rest_team))
 	team_actions.add_child(_make_button("Save", _save_game))
+	var menu_actions := HBoxContainer.new()
+	menu_actions.add_theme_constant_override("separation", 6)
+	team_box.add_child(menu_actions)
+	menu_actions.add_child(_make_button("Journal [J]", _toggle_journal))
+	menu_actions.add_child(_make_button("Pack [I]", _toggle_inventory))
 
 	var bottom_panel: PanelContainer = _make_panel()
 	bottom_panel.anchor_left = 0.02
@@ -214,8 +270,11 @@ func _build_ui() -> void:
 	message_label = _make_label(status_message, 14, Color(0.91, 0.92, 0.84))
 	message_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	bottom_box.add_child(message_label)
-	var controls_label := _make_label("Move: WASD / Arrow keys     •     Walk through grass to find creatures     •     Save: top-right", 11, Color(0.61, 0.72, 0.66))
+	var controls_label := _make_label("Move: WASD / Arrows    •    E: talk to Nara    •    J: journal    •    I: pack", 11, Color(0.61, 0.72, 0.66))
 	bottom_box.add_child(controls_label)
+	context_hint_label = _make_label("Press E to speak with Nara", 12, Color(0.91, 0.78, 0.44))
+	context_hint_label.visible = false
+	bottom_box.add_child(context_hint_label)
 
 	battle_panel = _make_panel()
 	battle_panel.anchor_left = 0.5
@@ -247,6 +306,51 @@ func _build_ui() -> void:
 	battle_action_container = HBoxContainer.new()
 	battle_action_container.add_theme_constant_override("separation", 6)
 	battle_box.add_child(battle_action_container)
+
+	journal_panel = _make_panel()
+	journal_panel.anchor_left = 0.5
+	journal_panel.anchor_top = 0.5
+	journal_panel.anchor_right = 0.5
+	journal_panel.anchor_bottom = 0.5
+	journal_panel.offset_left = -290
+	journal_panel.offset_top = -205
+	journal_panel.offset_right = 290
+	journal_panel.offset_bottom = 205
+	journal_panel.visible = false
+	journal_panel.z_index = 30
+	root.add_child(journal_panel)
+	var journal_box := VBoxContainer.new()
+	journal_box.add_theme_constant_override("separation", 10)
+	journal_panel.add_child(journal_box)
+	journal_box.add_child(_make_label("FIELD JOURNAL", 20, Color(0.90, 0.93, 0.82)))
+	journal_body_label = _make_label("", 14, Color(0.78, 0.86, 0.80))
+	journal_body_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	journal_body_label.custom_minimum_size = Vector2(540, 270)
+	journal_box.add_child(journal_body_label)
+	journal_box.add_child(_make_button("Close", _close_overlays))
+
+	inventory_panel = _make_panel()
+	inventory_panel.anchor_left = 0.5
+	inventory_panel.anchor_top = 0.5
+	inventory_panel.anchor_right = 0.5
+	inventory_panel.anchor_bottom = 0.5
+	inventory_panel.offset_left = -260
+	inventory_panel.offset_top = -185
+	inventory_panel.offset_right = 260
+	inventory_panel.offset_bottom = 185
+	inventory_panel.visible = false
+	inventory_panel.z_index = 30
+	root.add_child(inventory_panel)
+	var inventory_box := VBoxContainer.new()
+	inventory_box.add_theme_constant_override("separation", 10)
+	inventory_panel.add_child(inventory_box)
+	inventory_box.add_child(_make_label("TRAIL PACK", 20, Color(0.90, 0.93, 0.82)))
+	inventory_body_label = _make_label("", 14, Color(0.78, 0.86, 0.80))
+	inventory_body_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	inventory_body_label.custom_minimum_size = Vector2(480, 210)
+	inventory_box.add_child(inventory_body_label)
+	inventory_box.add_child(_make_button("Use Field Tonic", _on_field_tonic_pressed))
+	inventory_box.add_child(_make_button("Close", _close_overlays))
 
 
 func _make_panel() -> PanelContainer:
@@ -285,7 +389,9 @@ func _refresh_hud() -> void:
 	if not is_instance_valid(team_label):
 		return
 
-	location_label.text = "Location: %s   |   Encounters: %d" % [current_location, encounter_count]
+	location_label.text = "Location: %s   |   Sightings: %d   |   Credits: %d" % [current_location, encounter_count, credits]
+	if context_hint_label != null:
+		context_hint_label.visible = player.position.distance_to(CAMPKEEPER_POSITION) <= 92.0
 	var active: Dictionary = team.get_active_creature()
 	if active.is_empty():
 		team_label.text = "TEAM  •  %d collected / %d in party\nNo able creature. Rest to recover." % [team.collection.size(), team.party_size()]
@@ -320,6 +426,7 @@ func _start_random_encounter() -> void:
 	encounter_count += 1
 	var wild_id: String = "wild_encounter_%06d" % encounter_count
 	var wild: Dictionary = CreatureInstanceScript.create(species, int(encounter.get("level", 1)), wild_id)
+	capture_bonus = 0
 	battle_session = BattleSessionScript.new()
 	var battle_result: Dictionary = battle_session.begin(active, wild, repository.moves, encounter_service.random_seed())
 	if not battle_result.get("ok", false):
@@ -333,6 +440,7 @@ func _start_random_encounter() -> void:
 	battle_log_label.text = "A wild %s appeared! Choose a move or try to befriend it." % species.get("name", "creature")
 	_refresh_battle_ui()
 	_refresh_hud()
+	_record_quest_event("encounter")
 
 
 func _refresh_battle_ui() -> void:
@@ -383,6 +491,16 @@ func _refresh_battle_ui() -> void:
 	run_button.disabled = battle_session.status != "active"
 	battle_action_container.add_child(run_button)
 
+	var tonic_button: Button = _make_button("Tonic x%d" % inventory_service.count(FIELD_TONIC_ID), _on_battle_tonic_pressed)
+	var active_health: int = int(battle_session.player.get("current_health", 0))
+	var active_maximum: int = int(battle_session.player.get("stats", {}).get("health", 1))
+	tonic_button.disabled = battle_session.status != "active" or inventory_service.count(FIELD_TONIC_ID) <= 0 or active_health >= active_maximum
+	battle_action_container.add_child(tonic_button)
+
+	var seed_button: Button = _make_button("Bond Seed x%d" % inventory_service.count(BOND_SEED_ID), _on_bond_seed_pressed)
+	seed_button.disabled = battle_session.status != "active" or inventory_service.count(BOND_SEED_ID) <= 0 or capture_bonus >= 30
+	battle_action_container.add_child(seed_button)
+
 
 func _on_player_move(move_id: String) -> void:
 	if battle_session == null:
@@ -404,7 +522,8 @@ func _on_player_move(move_id: String) -> void:
 func _on_capture_pressed() -> void:
 	if battle_session == null:
 		return
-	var result: Dictionary = battle_session.try_capture()
+	var result: Dictionary = battle_session.try_capture(capture_bonus)
+	capture_bonus = 0
 	if not result.get("ok", false):
 		return
 	if result.get("captured", false):
@@ -510,8 +629,12 @@ func _finish_battle(outcome: String) -> void:
 		var updated: Dictionary = CreatureInstanceScript.grant_experience(winning_creature, reward, species)
 		team.update_creature(updated)
 		status_message = "%s won the encounter and gained %d experience." % [updated.get("nickname", "Your creature"), reward]
+		if not updated.get("new_moves_unlocked", []).is_empty():
+			status_message += " New move learned!"
+		_record_quest_event("win")
 	elif outcome == "captured":
 		status_message = "%s joined your collection!" % str(battle_session.wild.get("nickname", "The creature"))
+		_record_quest_event("capture")
 	elif outcome == "escaped":
 		status_message = "You returned safely to exploring Grove Edge."
 	else:
@@ -519,6 +642,7 @@ func _finish_battle(outcome: String) -> void:
 
 	battle_panel.visible = false
 	battle_session = null
+	capture_bonus = 0
 	player.set_physics_process(true)
 	last_player_position = player.position
 	distance_since_encounter = 0.0
@@ -553,6 +677,200 @@ func _rest_team() -> void:
 	_refresh_hud()
 
 
+func _toggle_journal() -> void:
+	if journal_panel == null or battle_session != null:
+		return
+	journal_panel.visible = not journal_panel.visible
+	inventory_panel.visible = false
+	if journal_panel.visible:
+		_refresh_journal()
+	player.set_physics_process(not journal_panel.visible)
+
+
+func _toggle_inventory() -> void:
+	if inventory_panel == null or battle_session != null:
+		return
+	inventory_panel.visible = not inventory_panel.visible
+	journal_panel.visible = false
+	if inventory_panel.visible:
+		_refresh_inventory()
+	player.set_physics_process(not inventory_panel.visible)
+
+
+func _close_overlays() -> void:
+	if journal_panel != null:
+		journal_panel.visible = false
+	if inventory_panel != null:
+		inventory_panel.visible = false
+	if battle_session == null:
+		player.set_physics_process(true)
+
+
+func _refresh_journal() -> void:
+	if journal_body_label == null or quest_service == null:
+		return
+	var lines: PackedStringArray = PackedStringArray()
+	var active: Dictionary = quest_service.get_active_quest()
+	if not active.is_empty():
+		var definition: Dictionary = quest_service.get_definition(str(active.get("id", "")))
+		var target: int = int(definition.get("objective_target", 1))
+		lines.append(str(definition.get("name", "Active task")))
+		lines.append(str(definition.get("description", "")))
+		lines.append("Progress: %d / %d" % [int(active.get("progress", 0)), target])
+		lines.append("Status: %s" % str(active.get("status", "active")).capitalize())
+	else:
+		var available: Dictionary = quest_service.get_available_quest()
+		if not available.is_empty():
+			lines.append("No active task.")
+			lines.append("Return to Nara at the field station to accept: %s" % str(available.get("name", "a new task")))
+		else:
+			lines.append("No active task. You have completed every available field assignment.")
+	lines.append("")
+	lines.append("Completed assignments: %d / %d" % [quest_service.completed_ids.size(), quest_service.definitions.size()])
+	for quest_id in quest_service.completed_ids:
+		var completed: Dictionary = quest_service.get_definition(quest_id)
+		lines.append("✓ " + str(completed.get("name", quest_id)))
+	journal_body_label.text = "\n".join(lines)
+
+
+func _refresh_inventory() -> void:
+	if inventory_body_label == null or inventory_service == null:
+		return
+	var lines: PackedStringArray = PackedStringArray()
+	lines.append("Credits: %d" % credits)
+	lines.append("")
+	var item_ids: Array = inventory_service.catalog.keys()
+	item_ids.sort()
+	for item_id_variant in item_ids:
+		var item_id: String = str(item_id_variant)
+		var definition: Dictionary = inventory_service.get_definition(item_id)
+		lines.append("%s  x%d" % [str(definition.get("name", item_id)), inventory_service.count(item_id)])
+		lines.append(str(definition.get("description", "")))
+	lines.append("")
+	lines.append("Bond Seeds can be used during a battle to improve your next bonding attempt.")
+	inventory_body_label.text = "\n".join(lines)
+
+
+func _interact_campkeeper() -> void:
+	if not quest_service.get_active_quest().is_empty():
+		var active: Dictionary = quest_service.get_active_quest()
+		var definition: Dictionary = quest_service.get_definition(str(active.get("id", "")))
+		status_message = "Nara: Keep going — %s is at %d progress." % [
+			str(definition.get("name", "your task")),
+			int(active.get("progress", 0))
+		]
+		_refresh_journal()
+		journal_panel.visible = true
+		player.set_physics_process(false)
+		_refresh_hud()
+		return
+	var available: Dictionary = quest_service.get_available_quest()
+	if available.is_empty():
+		status_message = "Nara: The grove is in good hands. Thank you for your help."
+	else:
+		var accepted: Dictionary = quest_service.accept(str(available.get("id", "")))
+		if accepted.get("ok", false):
+			status_message = "Nara gave you a task: %s." % str(available.get("name", "New assignment"))
+			_save_game()
+			_refresh_journal()
+			journal_panel.visible = true
+			player.set_physics_process(false)
+		else:
+			status_message = "Nara: I cannot offer another task right now."
+	_refresh_hud()
+
+
+func _record_quest_event(event_type: String) -> void:
+	if quest_service == null:
+		return
+	var progress: Dictionary = quest_service.record_event(event_type)
+	if not progress.get("updated", false):
+		return
+	if progress.get("ready", false):
+		var completed: Dictionary = quest_service.claim_reward()
+		if completed.get("ok", false):
+			var rewards: Dictionary = completed.get("rewards", {})
+			var item_rewards: Dictionary = rewards.get("items", {})
+			for item_id in item_rewards:
+				inventory_service.add(str(item_id), int(item_rewards[item_id]))
+			var credit_reward: int = maxi(0, int(rewards.get("credits", 0)))
+			credits += credit_reward
+			status_message = "Assignment complete: %s. +%d credits." % [
+				str(completed.get("quest_name", "Task")),
+				credit_reward
+			]
+	else:
+		status_message = "Task updated: %s  (%d / %d)." % [
+			str(progress.get("quest_name", "Field assignment")),
+			int(progress.get("progress", 0)),
+			int(progress.get("target", 1))
+		]
+	_refresh_journal()
+	_refresh_inventory()
+	_save_game()
+
+
+func _on_field_tonic_pressed() -> void:
+	if battle_session != null:
+		return
+	var active: Dictionary = team.get_active_creature()
+	if active.is_empty():
+		status_message = "You need a healthy companion before using a tonic."
+		_refresh_hud()
+		return
+	var definition: Dictionary = inventory_service.get_definition(FIELD_TONIC_ID)
+	var maximum: int = int(active.get("stats", {}).get("health", 1))
+	var current: int = int(active.get("current_health", 0))
+	var healed: int = mini(maximum, current + int(definition.get("heal_amount", 0))) - current
+	if healed <= 0:
+		status_message = "Your active companion is already at full health."
+		_refresh_hud()
+		return
+	if not inventory_service.consume(FIELD_TONIC_ID):
+		status_message = "You do not have a Field Tonic."
+		_refresh_hud()
+		return
+	active["current_health"] = current + healed
+	team.update_creature(active)
+	status_message = "%s recovered %d health." % [str(active.get("nickname", "Your companion")), healed]
+	_save_game()
+	_refresh_hud()
+	_refresh_inventory()
+
+
+func _on_battle_tonic_pressed() -> void:
+	if battle_session == null or battle_session.status != "active":
+		return
+	var definition: Dictionary = inventory_service.get_definition(FIELD_TONIC_ID)
+	var creature: Dictionary = battle_session.player.duplicate(true)
+	var maximum: int = int(creature.get("stats", {}).get("health", 1))
+	var current: int = int(creature.get("current_health", 0))
+	var healed: int = mini(maximum, current + int(definition.get("heal_amount", 0))) - current
+	if healed <= 0 or not inventory_service.consume(FIELD_TONIC_ID):
+		return
+	creature["current_health"] = current + healed
+	battle_session.player = creature
+	team.update_creature(creature)
+	battle_log_label.text = "%s used a Field Tonic and recovered %d health. The wild creature gets a turn." % [
+		str(creature.get("nickname", "Your companion")),
+		healed
+	]
+	_refresh_battle_ui()
+	_run_wild_turn()
+
+
+func _on_bond_seed_pressed() -> void:
+	if battle_session == null or battle_session.status != "active" or capture_bonus >= 30:
+		return
+	if not inventory_service.consume(BOND_SEED_ID):
+		return
+	var bonus: int = int(inventory_service.get_definition(BOND_SEED_ID).get("capture_bonus", 15))
+	capture_bonus = mini(30, capture_bonus + bonus)
+	battle_log_label.text = "The Bond Seed brightens the connection. Your next bonding attempt gains +%d%%." % capture_bonus
+	_refresh_battle_ui()
+	_run_wild_turn()
+
+
 func _save_game() -> void:
 	if repository == null or team == null:
 		return
@@ -563,6 +881,9 @@ func _save_game() -> void:
 		"player_y": player.position.y,
 		"encounter_count": encounter_count,
 		"next_instance_index": next_instance_index,
+		"credits": credits,
+		"inventory": inventory_service.to_dict(),
+		"quests": quest_service.to_dict(),
 		"team": team.to_dict()
 	}
 	var result: Dictionary = SaveServiceScript.save_profile(profile)

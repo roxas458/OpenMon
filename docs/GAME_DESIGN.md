@@ -61,3 +61,10 @@ The Wayfarer milestone expands the original test loop into a small field adventu
 - Six original creatures and eight moves populate the first encounter table. Creatures learn additional moves as they level.
 - Element affinity adds a same-element bonus and a five-element advantage cycle: Grove → Stone → Wind → Tide → Ember → Grove.
 - Solo exploration and combat are playable, with original procedural creature portraits in battle. Online co-op, shared battles, player-to-player trading, and remote persistence are not implemented in this milestone.
+
+
+## Narrative and exploration update — 0.3.0 The Resonance
+
+The first story arc begins after the **Quieting**: the old song that once travelled through the land's resonance beacons has faded. Creatures have become restless, and the remaining echoes are difficult to hear. Campkeeper Nara asks the player to investigate three ancient beacons: Westroot, Stillwater and Fernlight. Each discovery grants credits and experience; restoring all three grants a larger supply reward. The beacons are persistent world discoveries saved separately from the player's journal.
+
+The field prototype now contains nine original creatures across the existing five elements. A title screen introduces the premise, and the settings panel supports Russian/English, windowed/fullscreen display, and master-volume control. These are local single-player systems; online co-op remains a future milestone and is not implied by the menu or narrative.

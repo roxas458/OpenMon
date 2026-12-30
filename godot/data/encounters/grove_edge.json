@@ -38,6 +38,24 @@
       "weight": 14,
       "min_level": 2,
       "max_level": 4
+    },
+    {
+      "species_id": "creature.fernling",
+      "weight": 14,
+      "min_level": 2,
+      "max_level": 4
+    },
+    {
+      "species_id": "creature.flintmole",
+      "weight": 8,
+      "min_level": 2,
+      "max_level": 3
+    },
+    {
+      "species_id": "creature.cloudpup",
+      "weight": 8,
+      "min_level": 2,
+      "max_level": 4
     }
   ]
 }

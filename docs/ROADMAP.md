@@ -64,3 +64,15 @@ The v0.2.0 release remains a local single-player build. Lobby creation and synch
 ## Release policy
 
 No automatic GitHub Actions build workflow is planned. Validation and builds are manual until the project explicitly adopts a CI strategy.
+
+
+## 0.3.0 — The Resonance
+
+- [x] Russian and English interface, title screen and saved options.
+- [x] Three persistent resonance-beacon discoveries with exploration rewards.
+- [x] Nine original creature species available in the first two regions.
+- [x] Legacy player saves remain compatible.
+- [ ] Replace procedural placeholder scenery with a cohesive original art pass.
+- [ ] Add animation, original sound effects and ambient music.
+- [ ] Expand the Quieting story with more NPCs, locations and branching field assignments.
+- [ ] Implement a real online lobby and synchronized player presence before shared co-op battles.

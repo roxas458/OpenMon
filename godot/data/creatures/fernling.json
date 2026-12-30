@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "id": "creature.fernling",
+  "name": "Fernling",
+  "description": "A quiet woodland spirit that hides beneath broad fern leaves and glows softly at dusk.",
+  "elements": [
+    "grove"
+  ],
+  "base_stats": {
+    "health": 45,
+    "power": 44,
+    "guard": 48,
+    "focus": 60,
+    "resistance": 54,
+    "agility": 52
+  },
+  "learnset": [
+    {
+      "move_id": "move.vine_tap",
+      "unlock_level": 1
+    },
+    {
+      "move_id": "move.leaf_burst",
+      "unlock_level": 4
+    },
+    {
+      "move_id": "move.updraft",
+      "unlock_level": 7
+    }
+  ],
+  "height_m": 0.36,
+  "weight_kg": 4.1,
+  "tags": [
+    "forest",
+    "quiet",
+    "luminous"
+  ]
+}

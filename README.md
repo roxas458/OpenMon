@@ -44,6 +44,7 @@ OpenMon/
 ├── .github/
 │   └── workflows/build.yml # Manual desktop build on GitHub Actions
 ├── docs/
+│   ├── OPENMON_0.3.0.md
 │   ├── ARCHITECTURE.md
 │   ├── GAME_DESIGN.md
 │   ├── NETWORK_PROTOCOL.md
@@ -63,9 +64,9 @@ OpenMon/
 
 ## Current status
 
-**Phase:** 0.2.0 local gameplay milestone / pre-alpha.
+**Phase:** 0.3.0 The Resonance / local pre-alpha.
 
-The Wayfarer update expands the world from Grove Edge into the woodland region Fernwood Trail, with separate encounter tables, six original creatures, eight moves, level-up move learning, elemental affinity, Campkeeper Nara and a three-step quest chain, a Field Journal, an item pack, credits, Field Tonics, Bond Seeds, procedural battle portraits, a credits-based supply shop, and version-2 saves that remain compatible with version-1 profiles. Online co-op is still planned and is not implemented yet. See [docs/OPENMON_0.2.0.md](docs/OPENMON_0.2.0.md).
+The 0.3.0 The Resonance update adds a Russian/English interface, a title screen, persistent settings (language, fullscreen and master volume), a new story hook around the Quieting, three persistent resonance-beacon discoveries, exploration rewards, three additional original creatures (nine total), and continued compatibility with 0.1/0.2 player saves. The game remains a single-player local pre-alpha; online co-op, shared battles and trading are not implemented. See [docs/OPENMON_0.3.0.md](docs/OPENMON_0.3.0.md).
 
 ## Getting started
 
@@ -78,6 +79,7 @@ Run the headless gameplay regression suites from the repository root:
 ```sh
 godot --headless --path godot --script res://tests/test_openmon_010.gd
 godot --headless --path godot --script res://tests/test_openmon_020.gd
+godot --headless --path godot --script res://tests/test_openmon_030.gd
 godot --headless --path godot --script res://tests/test_battle_rules.gd
 ```
 

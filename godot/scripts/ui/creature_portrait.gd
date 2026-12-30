@@ -1,5 +1,7 @@
 extends Control
 
+const LocalizationScript = preload("res://scripts/ui/localization.gd")
+
 ## Original procedural creature portrait. This is presentation-only; species data
 ## remains portable JSON and the drawing is intentionally asset-free.
 
@@ -9,7 +11,8 @@ var level: int = 1
 
 
 func set_creature(creature: Dictionary) -> void:
-	display_name = str(creature.get("nickname", creature.get("species_id", "Unknown")))
+	var species_id: String = str(creature.get("species_id", ""))
+	display_name = LocalizationScript.content_text(species_id, "name", str(creature.get("nickname", species_id)))
 	level = int(creature.get("level", 1))
 	var elements: Array = creature.get("elements", [])
 	if elements.is_empty():

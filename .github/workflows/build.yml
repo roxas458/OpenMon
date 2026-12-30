@@ -78,6 +78,7 @@ jobs:
           set -euo pipefail
           godot --headless --path godot --script res://tests/test_openmon_010.gd
           godot --headless --path godot --script res://tests/test_openmon_020.gd
+          godot --headless --path godot --script res://tests/test_openmon_030.gd
           godot --headless --path godot --script res://tests/test_battle_rules.gd
 
       - name: Export Windows x64
@@ -108,7 +109,7 @@ jobs:
       - name: Upload downloadable game builds
         uses: actions/upload-artifact@v4
         with:
-          name: OpenMon-0.2.0-${{ github.run_number }}
+          name: OpenMon-0.3.0-${{ github.run_number }}
           path: build/distributions/*.zip
           if-no-files-found: error
           retention-days: 14

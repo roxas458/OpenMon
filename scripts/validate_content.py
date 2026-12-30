@@ -68,8 +68,8 @@ def validate() -> None:
     items = content["items"]
     quests = content["quests"]
 
-    if len(creatures) < 6:
-        raise ValidationError("Expected at least six original creature definitions")
+    if len(creatures) < 9:
+        raise ValidationError("Expected at least nine original creature definitions for the 0.3.0 field update")
     if len(moves) < 8:
         raise ValidationError("Expected at least eight move definitions")
     if len(items) < 2 or len(quests) < 3:

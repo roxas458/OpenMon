@@ -110,7 +110,10 @@ const RU: Dictionary = {
 	"Win three encounters to learn how the creatures of the Grove defend themselves.": "Победи в трёх столкновениях, чтобы узнать, как обитатели Рощи защищаются.",
 	"Explore the region and record five wild sightings for Nara.": "Исследуй регион и зафиксируй пять встреч с дикими существами для Нары.",
 	"Nara": "Нара",
-	"Saved": "Сохранено"
+	"You arrived at %s.": "Ты прибыл в %s.",
+	"Loading world...": "Загрузка мира…",
+	"Your team": "Твоя команда",
+	"Nara: The old song once travelled from beacon to beacon. Since the Quieting, creatures have grown restless. Find the three beacons and learn what silenced them.": "Нара: Раньше старая песнь переходила от маяка к маяку. После Великой Тишины существа стали беспокойными. Найди три маяка и выясни, что заставило их замолчать."
 }
 
 const CONTENT_RU: Dictionary = {

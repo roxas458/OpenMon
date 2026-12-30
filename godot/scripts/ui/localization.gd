@@ -1,0 +1,157 @@
+extends RefCounted
+
+## Small runtime localization layer. English is the source language; Russian is first-class.
+static var language: String = "ru"
+
+const RU: Dictionary = {
+	"SETTINGS": "НАСТРОЙКИ",
+	"Language": "Язык",
+	"Display": "Экран",
+	"Fullscreen": "Полноэкранный режим",
+	"Master volume": "Общая громкость",
+	"Close": "Закрыть",
+	"Back": "Назад",
+	"CONTINUE JOURNEY": "ПРОДОЛЖИТЬ ПУТЕШЕСТВИЕ",
+	"BEGIN ADVENTURE": "НАЧАТЬ ПРИКЛЮЧЕНИЕ",
+	"The old song is fading...": "Старая песнь затихает…",
+	"Explore the wilds, befriend its creatures and restore the three resonance beacons.": "Исследуй дикие земли, подружись с их обитателями и зажги три маяка Резонанса.",
+	"Quit": "Выйти",
+	"Switch": "Сменить",
+	"Rest": "Отдохнуть",
+	"Save": "Сохранить",
+	"Journal [J]": "Дневник [J]",
+	"Pack [I]": "Рюкзак [I]",
+	"Settings": "Настройки",
+	"Move: WASD / Arrows    •    E: interact    •    J: journal    •    I: pack    •    Esc: settings": "Движение: WASD / стрелки  •  E: взаимодействие  •  J: дневник  •  I: рюкзак  •  Esc: настройки",
+	"Press E to speak with Nara": "Нажми E, чтобы поговорить с Нарой",
+	"Press E to listen to the beacon": "Нажми E, чтобы прислушаться к маяку",
+	"FIELD JOURNAL": "ПОЛЕВОЙ ДНЕВНИК",
+	"TRAIL PACK": "ПОХОДНЫЙ РЮКЗАК",
+	"A wild creature appeared!": "Появилось дикое существо!",
+	"Choose your action.": "Выбери действие.",
+	"Befriend": "Подружиться",
+	"Run": "Сбежать",
+	"Wild %s  •  Level %d": "Дикое существо: %s  •  Уровень %d",
+	"Wild HP %d/%d     |     %s HP %d/%d": "Дикое: ОЗ %d/%d  |  %s: ОЗ %d/%d",
+	"%s\n%d uses": "%s\nПрименений: %d",
+	"Tonic x%d": "Настойка ×%d",
+	"Bond Seed x%d": "Семя связи ×%d",
+	"Use Field Tonic": "Использовать походную настойку",
+	"Buy Field Tonic · %d credits": "Купить настойку · %d кр.",
+	"Buy Bond Seed · %d credits": "Купить семя связи · %d кр.",
+	"That move cannot be used.": "Это умение сейчас нельзя использовать.",
+	"The creature was ready to join, but the collection could not accept it.": "Существо готово присоединиться, но в коллекции нет места.",
+	"It resisted the bond (%d%% chance). The wild creature acts!": "Существо пока не доверяет тебе (шанс был %d%%). Теперь его ход!",
+	"You could not get away. The wild creature acts!": "Не удалось уйти. Дикое существо атакует!",
+	"You sent out %s. The wild creature gets a turn!": "Вперёд, %s! Дикое существо делает ход.",
+	"%s is exhausted. Go, %s!": "%s выбыл из сил. Вперёд, %s!",
+	"%s used %s! It dealt %d damage.": "%s применяет «%s»! Урон: %d.",
+	"%s used %s, but missed.": "%s применяет «%s», но промахивается.",
+	"%s won the encounter and gained %d experience.": "%s победил и получил %d опыта.",
+	" New move learned!": " Изучено новое умение!",
+	"%s joined your collection!": "%s присоединился к коллекции!",
+	"You returned safely to exploring Grove Edge.": "Ты благополучно вернулся к исследованию окрестностей.",
+	"Your team is exhausted. Use Rest before exploring again.": "Команда обессилела. Отдохни, прежде чем продолжить путь.",
+	"No healthy creature is available. Use Rest.": "Нет боеспособных существ. Нужно отдохнуть.",
+	"There is no other healthy creature in your party.": "В отряде нет другого существа, готового к бою.",
+	"%s is now your active companion.": "%s теперь твой спутник.",
+	"Your team has rested and recovered all health.": "Команда отдохнула и полностью восстановила здоровье.",
+	"Active task": "Текущее задание",
+	"Progress: %d / %d": "Прогресс: %d / %d",
+	"Status: %s": "Статус: %s",
+	"No active task.": "Нет активного задания.",
+	"Return to Nara at the field station to accept: %s": "Вернись к Наре на полевую станцию, чтобы принять задание: %s",
+	"No active task. You have completed every available field assignment.": "Нет активных заданий. Все поручения выполнены.",
+	"Completed assignments: %d / %d": "Выполнено поручений: %d / %d",
+	"Credits: %d": "Кредиты: %d",
+	"Bond Seeds can be used during a battle to improve your next bonding attempt.": "Семена связи повышают шанс подружиться с диким существом во время боя.",
+	"Resonance beacons: %d / 3": "Маяки Резонанса: %d / 3",
+	"Find the three ancient beacons. Each one holds a memory of the world before the Quieting.": "Найди три древних маяка. Каждый хранит воспоминание о мире до Великой Тишины.",
+	"Beacon discovered: %s. +25 credits and 20 experience.": "Маяк найден: %s. +25 кредитов и 20 опыта.",
+	"All three beacons are singing again! Nara's reward: +100 credits and 2 tonics.": "Все три маяка снова звучат! Награда Нары: +100 кредитов и 2 настойки.",
+	"Westroot Beacon": "Маяк Западных корней",
+	"Stillwater Beacon": "Маяк Тихой воды",
+	"Fernlight Beacon": "Маяк Света папоротника",
+	"Location: %s   |   Sightings: %d   |   Credits: %d": "Место: %s   |   Встречи: %d   |   Кредиты: %d",
+	"TEAM  •  %d collected / %d in party\nNo able creature. Rest to recover.": "ОТРЯД  •  собрано: %d / %d в команде\nНет боеспособных существ. Отдохни.",
+	"TEAM  •  %d collected / %d in party\n%s  Lv.%d   HP %d/%d": "ОТРЯД  •  собрано: %d / %d в команде\n%s  ур.%d   ОЗ %d/%d",
+	"Welcome back, %s. Your progress was restored.": "С возвращением, %s. Прогресс восстановлен.",
+	"Welcome to Grove Edge. Find Nara at the field station to begin your first task.": "Добро пожаловать в Зелёную окраину. Найди Нару у полевой станции — она расскажет, что случилось с Резонансом.",
+	"Game data error: ": "Ошибка игровых данных: ",
+	"Your team needs to rest before exploring further.": "Команде нужно отдохнуть, прежде чем продолжить исследование.",
+	"A wild %s appeared! Choose a move or try to befriend it.": "Появился дикий %s! Выбери умение или попробуй подружиться.",
+	"Nara: Keep going — %s is at %d progress.": "Нара: Продолжай — прогресс задания «%s»: %d.",
+	"Nara: The grove is in good hands. Thank you for your help.": "Нара: Роща теперь в надёжных руках. Спасибо за помощь.",
+	"Nara gave you a task: %s.": "Нара поручила тебе задание: %s.",
+	"Nara: I cannot offer another task right now.": "Нара: Сейчас у меня нет для тебя нового поручения.",
+	"Assignment complete: %s. +%d credits.": "Поручение выполнено: %s. +%d кредитов.",
+	"Task updated: %s  (%d / %d).": "Задание обновлено: %s  (%d / %d).",
+	"You need a healthy companion before using a tonic.": "Для настойки нужен спутник, которого можно лечить.",
+	"Your active companion is already at full health.": "Твой активный спутник уже полностью здоров.",
+	"You do not have a Field Tonic.": "У тебя нет походных настоек.",
+	"%s recovered %d health.": "%s восстановил %d ОЗ.",
+	"You need %d more credits for that item.": "Для покупки не хватает %d кредитов.",
+	"Your pack cannot hold any more of that item.": "В рюкзаке нет места для этого предмета.",
+	"Purchased %s for %d credits.": "Куплено: %s за %d кредитов.",
+	"%s used a Field Tonic and recovered %d health. The wild creature gets a turn.": "%s использует настойку и восстанавливает %d ОЗ. Дикое существо делает ход.",
+	"The Bond Seed brightens the connection. Your next bonding attempt gains +%d%%.": "Семя связи усиливает доверие. Следующая попытка подружиться получает +%d%%.",
+	"Saved": "Сохранено",
+	"Location": "Место",
+	"Grove Edge": "Зелёная окраина",
+	"Fernwood Trail": "Папоротниковая тропа",
+	"Field Tonic": "Походная настойка",
+	"A pocket-sized restorative that heals 28 health outside or during a battle.": "Небольшая настойка, восстанавливающая 28 единиц здоровья.",
+	"Bond Seed": "Семя связи",
+	"A fragrant seed that improves the next attempt to befriend a wild creature.": "Ароматное семя, повышающее шанс подружиться с диким существом.",
+	"A First Friend": "Первый друг",
+	"Field Notes": "Полевые заметки",
+	"The Grove Roamer": "Странник рощи",
+	"Nara has asked you to befriend one wild creature and learn how bonds are formed in the Grove.": "Нара просит подружиться с одним диким существом и понять, как рождается доверие в Роще.",
+	"Win three encounters to learn how the creatures of the Grove defend themselves.": "Победи в трёх столкновениях, чтобы узнать, как обитатели Рощи защищаются.",
+	"Explore the region and record five wild sightings for Nara.": "Исследуй регион и зафиксируй пять встреч с дикими существами для Нары.",
+	"Nara": "Нара",
+	"Saved": "Сохранено"
+}
+
+const CONTENT_RU: Dictionary = {
+	"creature.mossbit": {"name": "Мохлик", "description": "Любопытный обитатель рощи, собирающий росу под листовым хохолком."},
+	"creature.pebblit": {"name": "Камешек", "description": "Крепкое маленькое существо с минеральной кожей и спокойным нравом."},
+	"creature.breezlet": {"name": "Ветрёнок", "description": "Лёгкое создание, которое скользит между деревьями на потоках воздуха."},
+	"creature.ripplet": {"name": "Ряблик", "description": "Игристое водное существо, играющее бликами на поверхности ручьёв."},
+	"creature.cindercub": {"name": "Уголёк", "description": "Любопытный огненный зверёк, согревающийся у тёплых камней."},
+	"creature.thornling": {"name": "Колючик", "description": "Осторожный житель леса, защищённый гибкими колючими побегами."},
+	"creature.fernling": {"name": "Папоротник", "description": "Тихий лесной дух, прячущийся под широкими листьями папоротника."},
+	"creature.flintmole": {"name": "Кремнекрот", "description": "Подземный копатель, чьи каменные пластины звенят при каждом шаге."},
+	"creature.cloudpup": {"name": "Облачок", "description": "Игривый воздушный зверёк, который любит гоняться за ветром."},
+	"move.vine_tap": {"name": "Удар лозой"},
+	"move.pebble_pop": {"name": "Каменный щелчок"},
+	"move.gust_nudge": {"name": "Порыв ветра"},
+	"move.leaf_burst": {"name": "Листопадный залп"},
+	"move.stone_roll": {"name": "Каменный перекат"},
+	"move.updraft": {"name": "Восходящий поток"},
+	"move.river_ring": {"name": "Речной круг"},
+	"move.ember_arc": {"name": "Дуга углей"},
+	"item.field_tonic": {"name": "Походная настойка", "description": "Небольшая настойка, восстанавливающая 28 единиц здоровья."},
+	"item.bond_seed": {"name": "Семя связи", "description": "Ароматное семя, повышающее шанс подружиться с диким существом."},
+	"quest.first_bond": {"name": "Первый друг", "description": "Нара просит подружиться с одним диким существом и понять, как рождается доверие в Роще."},
+	"quest.field_survey": {"name": "Полевые заметки", "description": "Победи в трёх столкновениях, чтобы узнать, как обитатели Рощи защищаются."},
+	"quest.grove_roamer": {"name": "Странник рощи", "description": "Исследуй регион и зафиксируй пять встреч с дикими существами для Нары."}
+}
+
+
+static func set_language(value: String) -> void:
+	language = "en" if value.to_lower() == "en" else "ru"
+
+
+static func tr(key: String) -> String:
+	if language == "ru":
+		return str(RU.get(key, key))
+	return key
+
+
+static func content_text(content_id: String, field: String, fallback: String = "") -> String:
+	if language == "ru":
+		var entry: Dictionary = CONTENT_RU.get(content_id, {})
+		if entry.has(field):
+			return str(entry[field])
+	return fallback

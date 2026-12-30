@@ -1,6 +1,6 @@
 extends SceneTree
 
-const BattleRules = preload("res://scripts/domain/battle/battle_rules.gd")
+const BattleRulesScript = preload("res://scripts/domain/battle/battle_rules.gd")
 
 
 func _initialize() -> void:
@@ -39,7 +39,7 @@ func _run_tests() -> void:
 		"accuracy": 90
 	}
 
-	var hit: Dictionary = BattleRules.resolve_move(attacker, defender, move, 75)
+	var hit: Dictionary = BattleRulesScript.resolve_move(attacker, defender, move, 75)
 	assert(hit.get("ok") == true, "A valid move should resolve.")
 	assert(hit.get("hit") == true, "A roll within accuracy should hit.")
 	assert(hit.get("damage") == 8, "Damage should follow the documented formula.")

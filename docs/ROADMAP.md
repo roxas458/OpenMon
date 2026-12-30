@@ -15,7 +15,7 @@ This roadmap is ordered by technical risk. Milestones are goals, not delivery-da
 
 ## Phase 1 — Local vertical slice
 
-- [x] Player movement and camera in a compact test area.
+- [x] Player movement, camera bounds, and two connected woodland/clearing regions.
 - [x] Data loader for creature and move definitions.
 - [x] Weighted random creature encounters.
 - [x] Initial turn-based battle state machine, turn order, and action resolution.

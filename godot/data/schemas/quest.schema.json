@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openmon.dev/schemas/quest.schema.json",
+  "title": "OpenMon quest",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "schema_version",
+    "id",
+    "name",
+    "description",
+    "objective_type",
+    "objective_target",
+    "prerequisite_id",
+    "rewards"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^quest\\.[a-z0-9_]+$"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "description": {
+      "type": "string"
+    },
+    "objective_type": {
+      "enum": [
+        "capture",
+        "win",
+        "encounter"
+      ]
+    },
+    "objective_target": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "prerequisite_id": {
+      "type": "string"
+    },
+    "rewards": {
+      "type": "object",
+      "required": [
+        "credits",
+        "items"
+      ],
+      "properties": {
+        "credits": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "items": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      }
+    }
+  }
+}

@@ -18,8 +18,16 @@ func load_data(data: Dictionary) -> void:
 		var key: String = str(quest_id)
 		if definitions.has(key) and not completed_ids.has(key):
 			completed_ids.append(key)
-	if not active_quest.is_empty() and not definitions.has(str(active_quest.get("id", ""))):
-		active_quest.clear()
+	if not active_quest.is_empty():
+		var active_id: String = str(active_quest.get("id", ""))
+		if not definitions.has(active_id) or completed_ids.has(active_id):
+			active_quest.clear()
+		else:
+			var definition: Dictionary = definitions[active_id]
+			var target: int = maxi(1, int(definition.get("objective_target", 1)))
+			var progress: int = clampi(int(active_quest.get("progress", 0)), 0, target)
+			active_quest["progress"] = progress
+			active_quest["status"] = "ready" if progress >= target else "active"
 
 
 func get_active_quest() -> Dictionary:

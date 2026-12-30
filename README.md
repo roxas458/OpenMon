@@ -37,6 +37,8 @@ OpenMon/
 │   ├── moves/              # Portable original move definitions
 │   ├── encounters/         # Weighted encounter tables
 │   └── schemas/            # JSON Schemas for portable content
+├── .github/
+│   └── workflows/build.yml # Manual desktop build on GitHub Actions
 ├── docs/
 │   ├── ARCHITECTURE.md
 │   ├── GAME_DESIGN.md
@@ -48,6 +50,7 @@ OpenMon/
 │   ├── scenes/             # Exploration and player scenes
 │   ├── scripts/            # Data, domain, save, and presentation code
 │   ├── tests/              # Headless gameplay tests
+│   ├── export_presets.cfg
 │   └── project.godot
 ├── CONTRIBUTING.md
 └── ENGINE_PORTABILITY.md
@@ -75,6 +78,14 @@ godot --headless --path godot --script res://tests/test_battle_rules.gd
 For exported builds, include `*.json` in the non-resource export filter so the runtime content and encounter files are packed.
 
 No Rust toolchain is needed for the initial Godot prototype.
+
+## Build without installing Godot locally
+
+You do not need Godot on your computer to get a playable build. Open the repository's **Actions** tab, choose **Build OpenMon**, press **Run workflow**, and select `all`, `windows`, or `linux`. Download the ZIP from the completed run's **Artifacts** section.
+
+The workflow is manual-only. It downloads the official Godot 4.8 editor and matching export templates on GitHub's runner, runs the headless tests, and exports standalone Windows x64 and/or Linux x64 builds. The exported game includes its runtime; installing Godot or the editor is not required to play.
+
+See [docs/BUILDING.md](docs/BUILDING.md) for details. The first Actions run is still required to verify the build end to end.
 
 ## Development principles
 

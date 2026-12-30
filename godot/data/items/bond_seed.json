@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "id": "item.bond_seed",
+  "name": "Bond Seed",
+  "description": "A fragrant seed that strengthens the next bonding attempt.",
+  "effect": "capture_bonus",
+  "capture_bonus": 15,
+  "max_stack": 99
+}

@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "id": "creature.thornling",
+  "name": "Thornling",
+  "description": "A patient burrow-dweller protected by a crown of soft, flexible thorns.",
+  "elements": [
+    "grove"
+  ],
+  "base_stats": {
+    "health": 50,
+    "power": 49,
+    "guard": 63,
+    "focus": 38,
+    "resistance": 58,
+    "agility": 29
+  },
+  "learnset": [
+    {
+      "move_id": "move.leaf_burst",
+      "unlock_level": 1
+    },
+    {
+      "move_id": "move.stone_roll",
+      "unlock_level": 6
+    }
+  ],
+  "height_m": 0.42,
+  "weight_kg": 9.5,
+  "tags": [
+    "grove",
+    "sturdy",
+    "burrow"
+  ]
+}

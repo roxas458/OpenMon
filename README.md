@@ -36,6 +36,8 @@ OpenMon/
 │   ├── creatures/          # Portable original creature definitions
 │   ├── moves/              # Portable original move definitions
 │   ├── encounters/         # Weighted encounter tables
+│   ├── items/              # Portable item definitions
+│   ├── quests/             # Portable quest definitions
 │   └── schemas/            # JSON Schemas for portable content
 ├── .github/
 │   └── workflows/build.yml # Manual desktop build on GitHub Actions
@@ -50,6 +52,7 @@ OpenMon/
 │   ├── scenes/             # Exploration and player scenes
 │   ├── scripts/            # Data, domain, save, and presentation code
 │   ├── tests/              # Headless gameplay tests
+│   └── scripts/domain/      # Battle, creature, inventory, and quest rules
 │   ├── export_presets.cfg
 │   └── project.godot
 ├── CONTRIBUTING.md
@@ -58,20 +61,21 @@ OpenMon/
 
 ## Current status
 
-**Phase:** 0.1.0 local gameplay prototype / pre-alpha.
+**Phase:** 0.2.0 local gameplay milestone / pre-alpha.
 
-The first local vertical slice is implemented: JSON content loading, three original creatures and moves, a top-down Grove Edge test area, walking-triggered weighted encounters, a turn-based battle loop, a six-creature party, recruitment, experience, and versioned local saves. Online co-op is not implemented yet. See [docs/OPENMON_0.1.0.md](docs/OPENMON_0.1.0.md).
+The Wayfarer update expands Grove Edge with six original creatures, eight moves, level-up move learning, elemental affinity, Campkeeper Nara and a three-step quest chain, a Field Journal, an item pack, credits, Field Tonics, Bond Seeds, and version-2 saves that remain compatible with version-1 profiles. Online co-op is still planned and is not implemented yet. See [docs/OPENMON_0.2.0.md](docs/OPENMON_0.2.0.md).
 
 ## Getting started
 
-1. Install Godot 4.3 or a compatible Godot 4.x release.
+1. Install Godot 4.8 or a compatible Godot 4.x release.
 2. Import `godot/project.godot` in the Godot Project Manager.
 3. Run the project to explore Grove Edge and encounter original creatures.
 
-Run the stage 0.1.0 headless test suite from the repository root:
+Run the headless gameplay regression suites from the repository root:
 
 ```sh
 godot --headless --path godot --script res://tests/test_openmon_010.gd
+godot --headless --path godot --script res://tests/test_openmon_020.gd
 godot --headless --path godot --script res://tests/test_battle_rules.gd
 ```
 
@@ -92,6 +96,7 @@ See [docs/BUILDING.md](docs/BUILDING.md) for details. The first Actions run is s
 - Keep game rules independent from Godot nodes, resources, signals, and scene-tree lifecycle.
 - Keep `/data` and `/godot/data` synchronized; `/data` is the portable reference copy.
 - Keep content in versioned data files rather than hardcoding it into scenes.
+- Preserve backward compatibility when expanding player saves and validate domain systems with headless tests.
 - Treat the server as authoritative for shared multiplayer state.
 - Never let one player's save overwrite another player's personal progression.
 - Prefer small, reviewable changes and manual validation. No automatic build workflows are configured.

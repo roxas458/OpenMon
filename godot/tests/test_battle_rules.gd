@@ -47,18 +47,18 @@ func _run_tests() -> void:
 	assert(hit.get("fainted") == false, "A target above zero health should remain active.")
 	assert(defender["current_health"] == 40, "Rules must not mutate input state.")
 
-	var miss: Dictionary = BattleRules.resolve_move(attacker, defender, move, 95)
+	var miss: Dictionary = BattleRulesScript.resolve_move(attacker, defender, move, 95)
 	assert(miss.get("ok") == true, "A valid miss should not be an error.")
 	assert(miss.get("hit") == false, "A roll above accuracy should miss.")
 	assert(miss.get("damage") == 0, "A miss should deal no damage.")
 	assert(miss.get("remaining_health") == 40, "A miss should preserve target health.")
 
-	var invalid_roll: Dictionary = BattleRules.resolve_move(attacker, defender, move, 0)
+	var invalid_roll: Dictionary = BattleRulesScript.resolve_move(attacker, defender, move, 0)
 	assert(invalid_roll.get("ok") == false, "Rolls outside 1..100 must be rejected.")
 	assert(invalid_roll.get("error") == "hit_roll_out_of_range")
 
 	var fainting_defender := defender.duplicate(true)
 	fainting_defender["current_health"] = 1
-	var finishing_hit: Dictionary = BattleRules.resolve_move(attacker, fainting_defender, move, 1)
+	var finishing_hit: Dictionary = BattleRulesScript.resolve_move(attacker, fainting_defender, move, 1)
 	assert(finishing_hit.get("remaining_health") == 0, "Damage should clamp health at zero.")
 	assert(finishing_hit.get("fainted") == true, "Zero health should mark the target as fainted.")

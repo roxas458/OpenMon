@@ -2,7 +2,7 @@
 
 **OpenMon** is an open-source cooperative creature-collecting RPG. It focuses on shared exploration, turn-based creature battles, collection, progression, and a persistent world that friends can experience together.
 
-The first playable implementation is planned for **Godot 4 + GDScript**. The project is deliberately organized so that its game rules, content formats, save data, and multiplayer protocol can later be reimplemented in **Rust**, with **Bevy** as the current candidate for a Rust game client.
+The first playable implementation uses **Godot 4 + GDScript**. The project is deliberately organized so that its game rules, content formats, save data, and multiplayer protocol can later be reimplemented in **Rust**, with **Bevy** as the current candidate for a Rust game client.
 
 > OpenMon is an independent project inspired by the creature-collecting genre. It is not affiliated with, endorsed by, or sponsored by Nintendo, Game Freak, or The Pokémon Company. The project will use original creatures, names, art, audio, story, and other assets. No Pokémon game files or copyrighted assets are included.
 

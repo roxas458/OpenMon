@@ -16,7 +16,9 @@ Content is stored as versioned JSON documents so it can be loaded by Godot now a
 
 - `schemas/creature.schema.json` — creature species definitions.
 - `schemas/move.schema.json` — battle move definitions.
-- `creatures/mossbit.json` — original sample creature.
-- `moves/vine_tap.json` — original sample move.
+- `creatures/` — original species definitions (Mossbit, Pebblit, Breezlet).
+- `moves/` — original battle move definitions (Vine Tap, Pebble Pop, Gust Nudge).
+- `encounters/grove_edge.json` — weighted wild encounter table.
+- `schemas/encounter.schema.json` — encounter table schema.
 
 These definitions demonstrate the portable format; balance values are provisional. The Godot runtime loads its mirrored copies from `/godot/data` because it cannot reference files outside its project root. Keep both copies synchronized in the same commit.

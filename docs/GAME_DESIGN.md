@@ -48,3 +48,15 @@ Networking comes after the local rules are understandable and testable. The firs
 - Platform priorities and controller/UI requirements.
 
 Decisions should be recorded in issues or updated here when the prototype provides evidence.
+
+
+## Playable slice update — 0.2.0
+
+The Wayfarer milestone expands the original test loop into a small field adventure:
+
+- Campkeeper Nara offers a three-step quest chain: recruit a companion, win battles, then document wild sightings.
+- Quests track capture, victory, and encounter events independently from the UI.
+- Credits and item stacks are stored in the player profile. Field Tonics restore health; Bond Seeds improve the next recruitment attempt.
+- Six original creatures and eight moves populate the first encounter table. Creatures learn additional moves as they level.
+- Element affinity adds a same-element bonus and a five-element advantage cycle: Grove → Stone → Wind → Tide → Ember → Grove.
+- Solo exploration and combat are playable; online co-op, shared battles, trading, and remote persistence are not implemented in this milestone.

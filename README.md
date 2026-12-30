@@ -43,6 +43,8 @@ OpenMon/
 │   └── ROADMAP.md
 ├── godot/
 │   ├── scenes/             # Godot presentation layer
+│   ├── scripts/domain/     # Engine-independent game rules
+│   ├── tests/              # Manual/headless test scripts
 │   └── project.godot
 ├── CONTRIBUTING.md
 └── ENGINE_PORTABILITY.md
@@ -52,7 +54,7 @@ OpenMon/
 
 **Phase:** foundation / pre-alpha.
 
-The repository currently contains the project structure, design contracts, portable sample content, and a minimal Godot boot scene. It is not yet a playable game. The next milestone is a small vertical slice: local movement, a test area, one original creature encounter, and a basic battle loop before networking is introduced.
+The repository contains the project structure, portability and multiplayer design contracts, portable sample content, a minimal Godot boot scene, and the first deterministic battle-rule prototype. It is not yet a playable game. The next milestone is a small vertical slice: local movement, a test area, loading the original creature data, an encounter, and a basic battle loop.
 
 ## Getting started
 
@@ -60,12 +62,18 @@ The repository currently contains the project structure, design contracts, porta
 2. Import `godot/project.godot` in the Godot Project Manager.
 3. Run the project to view the current placeholder boot screen.
 
+To run the first headless rule tests from the repository root:
+
+```sh
+godot --headless --path godot --script res://tests/test_battle_rules.gd
+```
+
 No Rust toolchain is needed for the initial Godot prototype.
 
 ## Development principles
 
 - Keep game rules independent from Godot nodes, resources, signals, and scene-tree lifecycle.
-- Keep content in versioned, validated data files rather than hardcoding it into scenes.
+- Keep content in versioned data files rather than hardcoding it into scenes.
 - Treat the server as authoritative for shared multiplayer state.
 - Never let one player's save overwrite another player's personal progression.
 - Prefer small, reviewable changes and manual validation. No automatic build workflows are configured.

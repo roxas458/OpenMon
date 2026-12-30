@@ -10,14 +10,15 @@ This roadmap is ordered by technical risk. Milestones are goals, not delivery-da
 - [x] Define initial data and multiplayer boundaries.
 - [x] Add a minimal Godot project and boot scene.
 - [x] Add example original creature and move data.
-- [ ] Validate the project in a local Godot 4 editor/runtime.
+- [x] Add a deterministic battle damage prototype and headless test script.
+- [ ] Run the project and test script in a local Godot 4 editor/runtime.
 
 ## Phase 1 — Local vertical slice
 
 - [ ] Player movement and camera in a compact test area.
 - [ ] Data loader for creature and move definitions.
 - [ ] One creature encounter.
-- [ ] Battle state machine and turn resolution.
+- [ ] Battle state machine, turn order, and action resolution.
 - [ ] Basic battle UI and readable action feedback.
 - [ ] Local collection and party management.
 - [ ] Save/load with explicit schema version.
@@ -55,4 +56,4 @@ This roadmap is ordered by technical risk. Milestones are goals, not delivery-da
 
 ## Release policy
 
-No automatic GitHub Actions build workflow is planned at this stage. Validation and builds are manual until the project explicitly adopts a CI strategy.
+No automatic GitHub Actions build workflow is planned. Validation and builds are manual until the project explicitly adopts a CI strategy.

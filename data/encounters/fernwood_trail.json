@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "id": "encounter.fernwood_trail",
+  "name": "Fernwood Trail",
+  "entries": [
+    {
+      "species_id": "creature.thornling",
+      "weight": 24,
+      "min_level": 3,
+      "max_level": 6
+    },
+    {
+      "species_id": "creature.ripplet",
+      "weight": 20,
+      "min_level": 3,
+      "max_level": 6
+    },
+    {
+      "species_id": "creature.cindercub",
+      "weight": 16,
+      "min_level": 3,
+      "max_level": 5
+    },
+    {
+      "species_id": "creature.breezlet",
+      "weight": 16,
+      "min_level": 3,
+      "max_level": 6
+    },
+    {
+      "species_id": "creature.pebblit",
+      "weight": 12,
+      "min_level": 3,
+      "max_level": 6
+    },
+    {
+      "species_id": "creature.mossbit",
+      "weight": 12,
+      "min_level": 3,
+      "max_level": 5
+    }
+  ]
+}

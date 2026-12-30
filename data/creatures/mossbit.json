@@ -3,7 +3,9 @@
   "id": "creature.mossbit",
   "name": "Mossbit",
   "description": "A curious little grove creature that gathers dew beneath its leaf-like crest.",
-  "elements": ["grove"],
+  "elements": [
+    "grove"
+  ],
   "base_stats": {
     "health": 42,
     "power": 48,
@@ -16,9 +18,17 @@
     {
       "move_id": "move.vine_tap",
       "unlock_level": 1
+    },
+    {
+      "move_id": "move.leaf_burst",
+      "unlock_level": 4
     }
   ],
   "height_m": 0.28,
   "weight_kg": 3.4,
-  "tags": ["starter_candidate", "forest", "gentle"]
+  "tags": [
+    "starter_candidate",
+    "forest",
+    "gentle"
+  ]
 }

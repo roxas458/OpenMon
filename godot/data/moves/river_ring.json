@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "id": "move.river_ring",
+  "name": "River Ring",
+  "description": "A precise ring of moving water that closes around the target.",
+  "element": "tide",
+  "category": "focus",
+  "power": 50,
+  "accuracy": 95,
+  "uses": 18,
+  "priority": 0,
+  "tags": [
+    "ranged"
+  ]
+}

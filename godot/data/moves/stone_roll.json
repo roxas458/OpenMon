@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "id": "move.stone_roll",
+  "name": "Stone Roll",
+  "description": "A compact rolling stone aimed at the opponent's footing.",
+  "element": "stone",
+  "category": "physical",
+  "power": 52,
+  "accuracy": 90,
+  "uses": 16,
+  "priority": 0,
+  "tags": [
+    "projectile"
+  ]
+}

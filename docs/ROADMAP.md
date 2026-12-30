@@ -22,8 +22,15 @@ This roadmap is ordered by technical risk. Milestones are goals, not delivery-da
 - [x] Basic battle UI and readable action feedback.
 - [x] Local creature collection and six-creature party management.
 - [x] Versioned local save/load with profile and party data.
+- [x] Data-driven quest chain, NPC interaction, and Field Journal.
+- [x] Item inventory, restorative tonics, and bonding items.
+- [x] Expanded original creature roster and level-up move learning.
+- [x] Elemental affinity and advantage rules with deterministic tests.
+- [x] Legacy v1 save compatibility after the v0.2 profile expansion.
 
 ## Phase 2 — Co-op foundations
+
+The v0.2.0 release remains a local single-player build. Lobby creation and synchronized presence are future work; quest and inventory data are structured as portable player-owned state.
 
 - [ ] Lobby creation and joining.
 - [ ] Player presence and ready state.

@@ -1,6 +1,6 @@
 extends Node2D
 
-const WORLD_WIDTH: float = 2200.0
+const WORLD_WIDTH: float = 3800.0
 const WORLD_HEIGHT: float = 1500.0
 const ENCOUNTER_DISTANCE: float = 115.0
 const ENCOUNTER_CHANCE: float = 0.14
@@ -107,6 +107,11 @@ func _process(delta: float) -> void:
 		_save_game()
 
 	var current_position: Vector2 = player.position
+	var next_location: String = "Fernwood Trail" if current_position.x >= 2300.0 else "Grove Edge"
+	if current_location != next_location:
+		current_location = next_location
+		status_message = "You arrived at %s." % current_location
+		_refresh_hud()
 	distance_since_encounter += current_position.distance_to(last_player_position)
 	last_player_position = current_position
 
@@ -128,7 +133,8 @@ func _draw() -> void:
 	var trail_points: PackedVector2Array = PackedVector2Array([
 		Vector2(0, 920), Vector2(420, 860), Vector2(760, 900),
 		Vector2(1120, 760), Vector2(1510, 790), Vector2(1900, 620),
-		Vector2(2200, 590)
+		Vector2(2200, 590), Vector2(2460, 690), Vector2(2810, 610),
+		Vector2(3180, 760), Vector2(3500, 690), Vector2(3800, 720)
 	])
 	for index in range(trail_points.size() - 1):
 		draw_line(trail_points[index], trail_points[index + 1], Color(0.48, 0.43, 0.30), 74.0, true)
@@ -151,6 +157,26 @@ func _draw() -> void:
 			draw_circle(tree_position, 38.0, Color(0.08, 0.20, 0.12))
 			draw_circle(tree_position + Vector2(-9, -8), 25.0, Color(0.19, 0.37, 0.19))
 			draw_circle(tree_position + Vector2(13, 4), 22.0, Color(0.14, 0.31, 0.16))
+
+	# Fernwood Trail is a denser, cooler woodland beyond the eastern ridge.
+	draw_rect(Rect2(2200.0, 0.0, 1600.0, WORLD_HEIGHT), Color(0.08, 0.19, 0.20, 0.16), true)
+	for row in range(5):
+		for column in range(7):
+			var forest_position := Vector2(2320 + column * 225 + (row % 2) * 50, 100 + row * 290)
+			if forest_position.distance_to(Vector2(2950, 1150)) < 245.0:
+				continue
+			draw_circle(forest_position + Vector2(0, 12), 38.0, Color(0.025, 0.08, 0.09, 0.5))
+			draw_circle(forest_position, 43.0, Color(0.045, 0.14, 0.15))
+			draw_circle(forest_position + Vector2(-11, -10), 28.0, Color(0.11, 0.29, 0.26))
+			draw_circle(forest_position + Vector2(14, 5), 23.0, Color(0.08, 0.23, 0.22))
+	for index in range(34):
+		var fern_position := Vector2(2260 + (index * 113) % 1480, 75 + (index * 179) % 1330)
+		draw_line(fern_position, fern_position + Vector2(-4, -10), Color(0.43, 0.61, 0.39, 0.75), 2.0, true)
+		draw_line(fern_position, fern_position + Vector2(5, -12), Color(0.43, 0.61, 0.39, 0.75), 2.0, true)
+	# A second pool marks a quiet clearing in the trail.
+	draw_circle(Vector2(2950, 1150), 205.0, Color(0.035, 0.13, 0.14))
+	draw_circle(Vector2(2950, 1150), 178.0, Color(0.13, 0.34, 0.40))
+	draw_arc(Vector2(2950, 1150), 178.0, 0.0, TAU, 96, Color(0.34, 0.61, 0.63), 4.0)
 
 	# Small flowers and grass tufts.
 	for index in range(42):
@@ -416,7 +442,8 @@ func _refresh_hud() -> void:
 func _start_random_encounter() -> void:
 	if battle_session != null:
 		return
-	var table: Dictionary = repository.get_encounter_table("encounter.grove_edge")
+	var table_id: String = "encounter.fernwood_trail" if current_location == "Fernwood Trail" else "encounter.grove_edge"
+	var table: Dictionary = repository.get_encounter_table(table_id)
 	var encounter: Dictionary = encounter_service.roll_encounter(table)
 	if encounter.is_empty():
 		return

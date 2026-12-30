@@ -13,6 +13,7 @@ const BattleSessionScript = preload("res://scripts/domain/battle/battle_session.
 const SaveServiceScript = preload("res://scripts/infrastructure/save_service.gd")
 const QuestServiceScript = preload("res://scripts/domain/progression/quest_service.gd")
 const InventoryServiceScript = preload("res://scripts/domain/inventory/inventory_service.gd")
+const CreaturePortraitScript = preload("res://scripts/ui/creature_portrait.gd")
 
 const CAMPKEEPER_POSITION: Vector2 = Vector2(920.0, 600.0)
 const FIELD_TONIC_ID: String = "item.field_tonic"
@@ -54,6 +55,8 @@ var journal_body_label: Label
 var inventory_panel: PanelContainer
 var inventory_body_label: Label
 var context_hint_label: Label
+var player_portrait: Control
+var wild_portrait: Control
 
 
 func _ready() -> void:
@@ -319,10 +322,10 @@ func _build_ui() -> void:
 	battle_panel.anchor_top = 0.5
 	battle_panel.anchor_right = 0.5
 	battle_panel.anchor_bottom = 0.5
-	battle_panel.offset_left = -270
-	battle_panel.offset_top = -205
-	battle_panel.offset_right = 270
-	battle_panel.offset_bottom = 205
+	battle_panel.offset_left = -340
+	battle_panel.offset_top = -235
+	battle_panel.offset_right = 340
+	battle_panel.offset_bottom = 235
 	battle_panel.visible = false
 	battle_panel.z_index = 20
 	root.add_child(battle_panel)
@@ -332,6 +335,20 @@ func _build_ui() -> void:
 	battle_panel.add_child(battle_box)
 	battle_title = _make_label("A wild creature appeared!", 20, Color(0.90, 0.93, 0.82))
 	battle_box.add_child(battle_title)
+
+	var portrait_row := HBoxContainer.new()
+	portrait_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	portrait_row.add_theme_constant_override("separation", 18)
+	battle_box.add_child(portrait_row)
+	player_portrait = Control.new()
+	player_portrait.set_script(CreaturePortraitScript)
+	player_portrait.custom_minimum_size = Vector2(285, 145)
+	portrait_row.add_child(player_portrait)
+	wild_portrait = Control.new()
+	wild_portrait.set_script(CreaturePortraitScript)
+	wild_portrait.custom_minimum_size = Vector2(285, 145)
+	portrait_row.add_child(wild_portrait)
+
 	battle_status_label = _make_label("", 13, Color(0.68, 0.84, 0.75))
 	battle_box.add_child(battle_status_label)
 	battle_log_label = _make_label("Choose your action.", 13, Color(0.88, 0.88, 0.82))
@@ -489,6 +506,8 @@ func _refresh_battle_ui() -> void:
 		str(battle_session.wild.get("nickname", "Creature")),
 		int(battle_session.wild.get("level", 1))
 	]
+	player_portrait.call("set_creature", battle_session.player)
+	wild_portrait.call("set_creature", battle_session.wild)
 	var wild_max: int = int(battle_session.wild.get("stats", {}).get("health", 1))
 	var player_max: int = int(battle_session.player.get("stats", {}).get("health", 1))
 	battle_status_label.text = "Wild HP %d/%d     |     %s HP %d/%d" % [

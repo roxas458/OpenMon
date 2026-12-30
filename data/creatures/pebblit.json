@@ -3,7 +3,9 @@
   "id": "creature.pebblit",
   "name": "Pebblit",
   "description": "A compact stone-backed creature that likes to roll down gentle slopes.",
-  "elements": ["stone"],
+  "elements": [
+    "stone"
+  ],
   "base_stats": {
     "health": 48,
     "power": 54,
@@ -13,9 +15,20 @@
     "agility": 24
   },
   "learnset": [
-    { "move_id": "move.pebble_pop", "unlock_level": 1 }
+    {
+      "move_id": "move.pebble_pop",
+      "unlock_level": 1
+    },
+    {
+      "move_id": "move.stone_roll",
+      "unlock_level": 4
+    }
   ],
   "height_m": 0.34,
   "weight_kg": 8.1,
-  "tags": ["rocky", "sturdy", "curious"]
+  "tags": [
+    "rocky",
+    "sturdy",
+    "curious"
+  ]
 }

@@ -16,6 +16,7 @@ func _initialize() -> void:
 	_test_quest_chain()
 	_test_elemental_rules()
 	_test_level_up_learning()
+	_test_legacy_creature_migration()
 	_test_legacy_save_compatibility()
 	print("OpenMon 0.2.0: all headless tests passed.")
 	quit(0)
@@ -99,6 +100,25 @@ func _test_level_up_learning() -> void:
 	var levelled: Dictionary = CreatureInstanceScript.grant_experience(mossbit, 180, repository.get_creature("creature.mossbit"))
 	assert(int(levelled.get("level", 1)) == 4)
 	assert(levelled.get("moves", []).has("move.leaf_burst"), "Level 4 should unlock Leaf Burst.")
+
+
+func _test_legacy_creature_migration() -> void:
+	var repository = DataRepositoryScript.new()
+	assert(repository.load_all().get("ok", false))
+	var legacy := {
+		"instance_id": "legacy_mossbit",
+		"species_id": "creature.mossbit",
+		"nickname": "Mossbit",
+		"level": 5,
+		"current_health": 21,
+		"stats": {"health": 55},
+		"moves": ["move.vine_tap"]
+	}
+	var migrated: Dictionary = CreatureInstanceScript.migrate_legacy(legacy, repository.get_creature("creature.mossbit"))
+	assert(migrated.get("elements", []).has("grove"), "Legacy creatures should gain their elemental identity.")
+	assert(migrated.get("moves", []).has("move.leaf_burst"), "Legacy creatures should gain moves already unlocked at their level.")
+	assert(int(migrated.get("current_health", 0)) == 21, "Migration must preserve current health.")
+	assert(not legacy.has("elements"), "Migration must not mutate the source save record.")
 
 
 func _test_legacy_save_compatibility() -> void:

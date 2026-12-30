@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "id": "quest.grove_roamer",
+  "name": "The Grove Roamer",
+  "description": "Explore the clearing and document five wild creature sightings.",
+  "objective_type": "encounter",
+  "objective_target": 5,
+  "prerequisite_id": "quest.field_survey",
+  "rewards": {
+    "credits": 120,
+    "items": {
+      "item.field_tonic": 3,
+      "item.bond_seed": 2
+    }
+  }
+}

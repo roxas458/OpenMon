@@ -1,0 +1,124 @@
+name: Build OpenMon
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Which desktop build should be exported?
+        required: true
+        type: choice
+        default: all
+        options:
+          - all
+          - windows
+          - linux
+
+permissions:
+  contents: read
+
+concurrency:
+  group: openmon-manual-build
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Test and export desktop builds
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      GODOT_VERSION: "4.8"
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v5
+
+      - name: Install official Godot editor binary
+        shell: bash
+        run: |
+          set -euo pipefail
+          base_url="https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable"
+          curl --fail --location --retry 3 \
+            "${base_url}/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip" \
+            --output /tmp/godot-editor.zip
+          mkdir -p /tmp/godot-editor
+          unzip -q /tmp/godot-editor.zip -d /tmp/godot-editor
+          sudo install -m 0755 \
+            "/tmp/godot-editor/Godot_v${GODOT_VERSION}-stable_linux.x86_64" \
+            /usr/local/bin/godot
+          godot --version
+
+      - name: Install matching official export templates
+        shell: bash
+        run: |
+          set -euo pipefail
+          base_url="https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable"
+          curl --fail --location --retry 3 \
+            "${base_url}/Godot_v${GODOT_VERSION}-stable_export_templates.tpz" \
+            --output /tmp/godot-export-templates.tpz
+          mkdir -p /tmp/godot-export-templates
+          unzip -q /tmp/godot-export-templates.tpz -d /tmp/godot-export-templates
+          template_dir="${HOME}/.local/share/godot/export_templates/${GODOT_VERSION}.stable"
+          mkdir -p "${template_dir}"
+          cp -a /tmp/godot-export-templates/templates/. "${template_dir}/"
+          if [ -f /tmp/godot-export-templates/version.txt ]; then
+            cp /tmp/godot-export-templates/version.txt "${template_dir}/version.txt"
+          else
+            printf '%s\n' "${GODOT_VERSION}.stable" > "${template_dir}/version.txt"
+          fi
+          test -n "$(find "${template_dir}" -maxdepth 1 -type f -print -quit)"
+
+      - name: Import project resources
+        run: godot --headless --editor --path godot --quit
+
+      - name: Run OpenMon gameplay tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          godot --headless --path godot --script res://tests/test_openmon_010.gd
+          godot --headless --path godot --script res://tests/test_battle_rules.gd
+
+      - name: Export Windows x64
+        if: ${{ inputs.target == 'all' || inputs.target == 'windows' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p build/windows build/distributions
+          godot --headless --path godot \
+            --export-release "Windows Desktop" \
+            "$GITHUB_WORKSPACE/build/windows/OpenMon.exe"
+          test -s build/windows/OpenMon.exe
+          zip -9 -j build/distributions/OpenMon-Windows-x64.zip build/windows/OpenMon.exe
+
+      - name: Export Linux x64
+        if: ${{ inputs.target == 'all' || inputs.target == 'linux' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p build/linux build/distributions
+          godot --headless --path godot \
+            --export-release "Linux/X11" \
+            "$GITHUB_WORKSPACE/build/linux/OpenMon.x86_64"
+          test -s build/linux/OpenMon.x86_64
+          chmod +x build/linux/OpenMon.x86_64
+          zip -9 -j build/distributions/OpenMon-Linux-x64.zip build/linux/OpenMon.x86_64
+
+      - name: Upload downloadable game builds
+        uses: actions/upload-artifact@v4
+        with:
+          name: OpenMon-0.1.0-${{ github.run_number }}
+          path: build/distributions/*.zip
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Write build summary
+        if: always()
+        shell: bash
+        run: |
+          {
+            echo "## OpenMon manual build"
+            echo
+            echo "- Godot: ${GODOT_VERSION}"
+            echo "- Requested target: ${{ inputs.target }}"
+            echo "- Source commit: ${GITHUB_SHA}"
+            echo
+            echo "Download successful builds from the workflow run's Artifacts section."
+          } >> "$GITHUB_STEP_SUMMARY"

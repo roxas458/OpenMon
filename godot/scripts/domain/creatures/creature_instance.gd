@@ -28,6 +28,21 @@ static func create(species: Dictionary, level: int, instance_id: String) -> Dict
 	}
 
 
+static func migrate_legacy(instance: Dictionary, species: Dictionary) -> Dictionary:
+	var upgraded: Dictionary = instance.duplicate(true)
+	if upgraded.is_empty() or species.is_empty():
+		return upgraded
+	upgraded["elements"] = species.get("elements", []).duplicate(true)
+	var known_moves: Array = upgraded.get("moves", []).duplicate(true)
+	var level: int = clampi(int(upgraded.get("level", 1)), 1, 100)
+	for learn_entry in species.get("learnset", []):
+		var move_id: String = str(learn_entry.get("move_id", ""))
+		if int(learn_entry.get("unlock_level", 1)) <= level and not known_moves.has(move_id):
+			known_moves.append(move_id)
+	upgraded["moves"] = known_moves
+	return upgraded
+
+
 static func experience_to_next_level(level: int) -> int:
 	return maxi(1, level * 30)
 

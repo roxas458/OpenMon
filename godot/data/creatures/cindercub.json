@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "id": "creature.cindercub",
+  "name": "Cindercub",
+  "description": "A warm-hearted ember creature whose paws leave brief sparks on dry leaves.",
+  "elements": [
+    "ember"
+  ],
+  "base_stats": {
+    "health": 40,
+    "power": 59,
+    "guard": 36,
+    "focus": 55,
+    "resistance": 41,
+    "agility": 54
+  },
+  "learnset": [
+    {
+      "move_id": "move.ember_arc",
+      "unlock_level": 1
+    }
+  ],
+  "height_m": 0.39,
+  "weight_kg": 6.2,
+  "tags": [
+    "ember",
+    "bold",
+    "warm"
+  ]
+}

@@ -1,0 +1,93 @@
+# Architecture Overview
+
+## Current status
+
+This is the initial target architecture. It defines boundaries before gameplay systems are implemented; it is not a claim that all listed systems already exist.
+
+## High-level modules
+
+### 1. Domain
+
+Pure game rules and state transitions:
+
+- Creatures, attributes, growth, traits, and team composition.
+- Moves, turn order, battle actions, statuses, and battle outcomes.
+- Encounters and creature recruitment.
+- Player progression, inventory, quests, and rewards.
+- Rules for shared and player-specific world state.
+
+Domain code must not render, play audio, read input, access files directly, or open network connections.
+
+### 2. Application
+
+Coordinates domain operations:
+
+- Start or leave an encounter.
+- Submit and resolve a battle action.
+- Recruit a creature and add it to a player's collection.
+- Join a co-op session.
+- Grant rewards and persist a profile.
+- Request a versioned save or load operation.
+
+Application services validate commands and return state updates or domain events. They do not depend on a particular game engine.
+
+### 3. Engine adapters
+
+The initial Godot adapter handles:
+
+- Scene lifecycle, camera, input, movement presentation, animations, and audio.
+- Menus, HUD, accessibility, and settings.
+- Mapping engine input into application commands.
+- Rendering domain state and playing effects after state changes.
+- Initial transport integration, isolated behind the protocol boundary.
+
+A future Bevy adapter will provide equivalent responsibilities without changing the domain contracts.
+
+### 4. Infrastructure
+
+- Content loading and schema validation.
+- Save serialization and version migrations.
+- Multiplayer transport and session lifecycle.
+- Logging and diagnostics.
+
+Infrastructure implementations may change between Godot and Rust as long as their external contracts remain compatible.
+
+## State ownership
+
+| State | Authority |
+| --- | --- |
+| Local UI and camera | Local client |
+| Player input intent | Owning client, validated by host/server |
+| Shared encounter and battle state | Host/server |
+| Personal collection and progression | Host/server validates; each profile has a distinct owner |
+| Static creature and move definitions | Versioned game content |
+| Save checkpoints | Host/server or trusted local single-player save service |
+
+Never trust a client-provided final result such as damage, capture success, reward quantity, or quest completion. Clients send intents; the authority validates and resolves them.
+
+## Co-op session model
+
+The initial target is a small session of 2–4 players. Solo play should use the same application/domain rules without requiring a network connection.
+
+- Each player has a distinct profile and creature collection.
+- The party shares a world session and session-level progress.
+- Player-specific rewards and progression are recorded separately.
+- The host/server owns the canonical shared state.
+- Disconnect and reconnect behavior must be explicit; do not silently transfer ownership of a player profile.
+
+## Suggested module boundaries
+
+The Godot implementation can begin with folders/modules corresponding to:
+
+- `domain/creatures`
+- `domain/battle`
+- `domain/encounters`
+- `domain/progression`
+- `application/session`
+- `application/battle`
+- `adapters/godot`
+- `infrastructure/content`
+- `infrastructure/saves`
+- `infrastructure/network`
+
+The first vertical slice should implement only the minimum necessary modules. Do not create empty abstractions for systems that have no concrete use yet.

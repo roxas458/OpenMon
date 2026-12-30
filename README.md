@@ -1,2 +1,79 @@
 # OpenMon
-Open-source cooperative monster-catching RPG inspired by Pokémon.
+
+**OpenMon** is an open-source cooperative creature-collecting RPG. It focuses on shared exploration, turn-based creature battles, collection, progression, and a persistent world that friends can experience together.
+
+The first playable implementation is planned for **Godot 4 + GDScript**. The project is deliberately organized so that its game rules, content formats, save data, and multiplayer protocol can later be reimplemented in **Rust**, with **Bevy** as the current candidate for a Rust game client.
+
+> OpenMon is an independent project inspired by the creature-collecting genre. It is not affiliated with, endorsed by, or sponsored by Nintendo, Game Freak, or The Pokémon Company. The project will use original creatures, names, art, audio, story, and other assets. No Pokémon game files or copyrighted assets are included.
+
+## Project goals
+
+- Cooperative-first gameplay for small groups, with solo play considered during design.
+- Explore a connected world, discover original creatures, and build a team.
+- Turn-based battles designed to work in both solo and multiplayer sessions.
+- Player-owned progression and save data, with clear rules for shared world progress.
+- Host-authoritative multiplayer with a versioned, engine-independent protocol.
+- Portable JSON-based game data and stable identifiers.
+- A clean separation between game rules and engine-specific presentation/runtime code.
+
+## Technology direction
+
+| Area | Initial implementation | Long-term direction |
+| --- | --- | --- |
+| Game client | Godot 4, GDScript | Rust + Bevy (candidate) |
+| Game rules | Engine-independent GDScript modules and data contracts | Rust domain crate |
+| Content | Versioned JSON + JSON Schema | Same portable formats |
+| Multiplayer | Godot transport adapter behind a protocol boundary | Rust server/client transports |
+| Save data | Versioned player/session data | Backward-compatible portable format |
+
+The Rust/Bevy port is a planned migration, not an existing feature. See [ENGINE_PORTABILITY.md](ENGINE_PORTABILITY.md) for the rules that keep that path realistic.
+
+## Repository layout
+
+```text
+OpenMon/
+├── data/
+│   ├── creatures/          # Original creature definitions
+│   ├── moves/              # Original move definitions
+│   └── schemas/            # JSON Schemas for portable content
+├── docs/
+│   ├── ARCHITECTURE.md
+│   ├── GAME_DESIGN.md
+│   ├── NETWORK_PROTOCOL.md
+│   └── ROADMAP.md
+├── godot/
+│   ├── scenes/             # Godot presentation layer
+│   └── project.godot
+├── CONTRIBUTING.md
+└── ENGINE_PORTABILITY.md
+```
+
+## Current status
+
+**Phase:** foundation / pre-alpha.
+
+The repository currently contains the project structure, design contracts, portable sample content, and a minimal Godot boot scene. It is not yet a playable game. The next milestone is a small vertical slice: local movement, a test area, one original creature encounter, and a basic battle loop before networking is introduced.
+
+## Getting started
+
+1. Install Godot 4.3 or a compatible Godot 4.x release.
+2. Import `godot/project.godot` in the Godot Project Manager.
+3. Run the project to view the current placeholder boot screen.
+
+No Rust toolchain is needed for the initial Godot prototype.
+
+## Development principles
+
+- Keep game rules independent from Godot nodes, resources, signals, and scene-tree lifecycle.
+- Keep content in versioned, validated data files rather than hardcoding it into scenes.
+- Treat the server as authoritative for shared multiplayer state.
+- Never let one player's save overwrite another player's personal progression.
+- Prefer small, reviewable changes and manual validation. No automatic build workflows are configured.
+
+## License
+
+The repository includes an MIT license for the project code. Third-party dependencies and any future external assets must retain their own licenses and attribution requirements; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+## Disclaimer
+
+OpenMon is an unofficial, independent work. All creature designs, names, characters, locations, music, sound effects, story, branding, and other original creative material will be created for this project. References to other games describe genre inspiration only.

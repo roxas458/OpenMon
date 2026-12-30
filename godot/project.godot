@@ -1,0 +1,25 @@
+; OpenMon Godot prototype project.
+; Keep this project as an engine adapter; portable rules and content live outside scenes.
+
+config_version=5
+
+[application]
+
+config/name="OpenMon"
+run/main_scene="res://scenes/main.tscn"
+config/features=PackedStringArray("4.3", "GL Compatibility")
+config/description="An original cooperative creature-collecting RPG prototype."
+
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/size/window_width_override=1280
+window/size/window_height_override=720
+window/stretch/mode="canvas_items"
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+environment/defaults/default_clear_color=Color(0.035, 0.055, 0.08, 1)

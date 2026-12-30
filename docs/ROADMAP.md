@@ -1,0 +1,58 @@
+# Roadmap
+
+This roadmap is ordered by technical risk. Milestones are goals, not delivery-date commitments.
+
+## Phase 0 — Foundation
+
+- [x] Create repository and establish project identity.
+- [x] Define Godot-first / Rust-later engine strategy.
+- [x] Document engine-portability constraints.
+- [x] Define initial data and multiplayer boundaries.
+- [x] Add a minimal Godot project and boot scene.
+- [x] Add example original creature and move data.
+- [ ] Validate the project in a local Godot 4 editor/runtime.
+
+## Phase 1 — Local vertical slice
+
+- [ ] Player movement and camera in a compact test area.
+- [ ] Data loader for creature and move definitions.
+- [ ] One creature encounter.
+- [ ] Battle state machine and turn resolution.
+- [ ] Basic battle UI and readable action feedback.
+- [ ] Local collection and party management.
+- [ ] Save/load with explicit schema version.
+
+## Phase 2 — Co-op foundations
+
+- [ ] Lobby creation and joining.
+- [ ] Player presence and ready state.
+- [ ] Host-authoritative shared world state.
+- [ ] Disconnect, reconnect, timeout, and resync handling.
+- [ ] Network test harness with simulated latency and packet loss.
+
+## Phase 3 — Shared gameplay
+
+- [ ] Cooperative encounter flow.
+- [ ] Multiplayer battle command validation.
+- [ ] Player-specific collection and rewards.
+- [ ] Shared activities and session progression.
+- [ ] Save ownership and recovery rules.
+
+## Phase 4 — Content and polish
+
+- [ ] Expand original creature roster and move set.
+- [ ] Add more areas, NPCs, quests, and co-op challenges.
+- [ ] Audio, animation, accessibility, settings, and controller support.
+- [ ] Performance and compatibility passes.
+
+## Phase 5 — Rust migration proof
+
+- [ ] Create a Rust domain crate after the rules stabilize.
+- [ ] Port one deterministic domain system.
+- [ ] Compare Rust results against Godot reference fixtures.
+- [ ] Implement the same logical multiplayer protocol in Rust.
+- [ ] Prototype a Bevy client using shared data and protocol contracts.
+
+## Release policy
+
+No automatic GitHub Actions build workflow is planned at this stage. Validation and builds are manual until the project explicitly adopts a CI strategy.

@@ -65,7 +65,7 @@ OpenMon/
 
 **Phase:** 0.2.0 local gameplay milestone / pre-alpha.
 
-The Wayfarer update expands the world from Grove Edge into the woodland region Fernwood Trail, with separate encounter tables, six original creatures, eight moves, level-up move learning, elemental affinity, Campkeeper Nara and a three-step quest chain, a Field Journal, an item pack, credits, Field Tonics, Bond Seeds, and version-2 saves that remain compatible with version-1 profiles. Online co-op is still planned and is not implemented yet. See [docs/OPENMON_0.2.0.md](docs/OPENMON_0.2.0.md).
+The Wayfarer update expands the world from Grove Edge into the woodland region Fernwood Trail, with separate encounter tables, six original creatures, eight moves, level-up move learning, elemental affinity, Campkeeper Nara and a three-step quest chain, a Field Journal, an item pack, credits, Field Tonics, Bond Seeds, procedural battle portraits, a credits-based supply shop, and version-2 saves that remain compatible with version-1 profiles. Online co-op is still planned and is not implemented yet. See [docs/OPENMON_0.2.0.md](docs/OPENMON_0.2.0.md).
 
 ## Getting started
 

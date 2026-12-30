@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "id": "move.updraft",
+  "name": "Updraft",
+  "description": "A rising current that lifts and pushes into the target.",
+  "element": "wind",
+  "category": "focus",
+  "power": 48,
+  "accuracy": 100,
+  "uses": 20,
+  "priority": 0,
+  "tags": [
+    "ranged"
+  ]
+}

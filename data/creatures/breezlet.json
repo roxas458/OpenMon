@@ -3,7 +3,9 @@
   "id": "creature.breezlet",
   "name": "Breezlet",
   "description": "A light-footed creature that rides small currents of air above the grass.",
-  "elements": ["wind"],
+  "elements": [
+    "wind"
+  ],
   "base_stats": {
     "health": 36,
     "power": 32,
@@ -13,9 +15,20 @@
     "agility": 66
   },
   "learnset": [
-    { "move_id": "move.gust_nudge", "unlock_level": 1 }
+    {
+      "move_id": "move.gust_nudge",
+      "unlock_level": 1
+    },
+    {
+      "move_id": "move.updraft",
+      "unlock_level": 4
+    }
   ],
   "height_m": 0.31,
   "weight_kg": 2.2,
-  "tags": ["wind", "quick", "playful"]
+  "tags": [
+    "wind",
+    "quick",
+    "playful"
+  ]
 }

@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "id": "quest.first_bond",
+  "name": "A First Friend",
+  "description": "Nara has asked you to befriend one wild creature and learn how bonds are formed in the Grove.",
+  "objective_type": "capture",
+  "objective_target": 1,
+  "prerequisite_id": "",
+  "rewards": {
+    "credits": 40,
+    "items": {
+      "item.field_tonic": 2
+    }
+  }
+}

@@ -98,6 +98,9 @@ func _process(delta: float) -> void:
 	if Input.is_action_just_pressed("interact") and player.position.distance_to(CAMPKEEPER_POSITION) <= 92.0:
 		_interact_campkeeper()
 
+	if context_hint_label != null:
+		context_hint_label.visible = player.position.distance_to(CAMPKEEPER_POSITION) <= 92.0
+
 	_autosave_elapsed += delta
 	if _autosave_elapsed >= 20.0:
 		_autosave_elapsed = 0.0
@@ -390,8 +393,6 @@ func _refresh_hud() -> void:
 		return
 
 	location_label.text = "Location: %s   |   Sightings: %d   |   Credits: %d" % [current_location, encounter_count, credits]
-	if context_hint_label != null:
-		context_hint_label.visible = player.position.distance_to(CAMPKEEPER_POSITION) <= 92.0
 	var active: Dictionary = team.get_active_creature()
 	if active.is_empty():
 		team_label.text = "TEAM  •  %d collected / %d in party\nNo able creature. Rest to recover." % [team.collection.size(), team.party_size()]

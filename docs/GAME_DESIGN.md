@@ -54,9 +54,10 @@ Decisions should be recorded in issues or updated here when the prototype provid
 
 The Wayfarer milestone expands the original test loop into a small field adventure:
 
+- The connected test world now spans Grove Edge and Fernwood Trail, each with its own weighted encounter table.
 - Campkeeper Nara offers a three-step quest chain: recruit a companion, win battles, then document wild sightings.
 - Quests track capture, victory, and encounter events independently from the UI.
-- Credits and item stacks are stored in the player profile. Field Tonics restore health; Bond Seeds improve the next recruitment attempt.
+- Credits and capped item stacks are stored in the player profile. Field Tonics restore health; Bond Seeds improve the next recruitment attempt; the Trail Pack can buy supplies with earned credits.
 - Six original creatures and eight moves populate the first encounter table. Creatures learn additional moves as they level.
 - Element affinity adds a same-element bonus and a five-element advantage cycle: Grove → Stone → Wind → Tide → Ember → Grove.
-- Solo exploration and combat are playable; online co-op, shared battles, trading, and remote persistence are not implemented in this milestone.
+- Solo exploration and combat are playable, with original procedural creature portraits in battle. Online co-op, shared battles, player-to-player trading, and remote persistence are not implemented in this milestone.

@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "id": "quest.field_survey",
+  "name": "Field Notes",
+  "description": "Win three wild encounters and record how the local creatures defend themselves.",
+  "objective_type": "win",
+  "objective_target": 3,
+  "prerequisite_id": "quest.first_bond",
+  "rewards": {
+    "credits": 85,
+    "items": {
+      "item.bond_seed": 2,
+      "item.field_tonic": 1
+    }
+  }
+}

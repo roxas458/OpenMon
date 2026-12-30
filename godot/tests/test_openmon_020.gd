@@ -30,6 +30,7 @@ func _test_expanded_content() -> void:
 	assert(repository.moves.size() >= 8, "At least eight moves should be available.")
 	assert(repository.items.size() >= 2, "The item catalog should be loaded.")
 	assert(repository.quests.size() >= 3, "The quest chain should be loaded.")
+	assert(repository.encounter_tables.has("encounter.fernwood_trail"), "Fernwood Trail must have its own encounter table.")
 	for table_id in repository.encounter_tables:
 		for entry in repository.encounter_tables[table_id].get("entries", []):
 			assert(repository.creatures.has(str(entry.get("species_id", ""))), "Encounter must reference valid creature data.")

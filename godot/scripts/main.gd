@@ -159,7 +159,6 @@ func _draw() -> void:
 			draw_circle(tree_position + Vector2(13, 4), 22.0, Color(0.14, 0.31, 0.16))
 
 	# Fernwood Trail is a denser, cooler woodland beyond the eastern ridge.
-	draw_rect(Rect2(2200.0, 0.0, 1600.0, WORLD_HEIGHT), Color(0.08, 0.19, 0.20, 0.16), true)
 	for row in range(5):
 		for column in range(7):
 			var forest_position := Vector2(2320 + column * 225 + (row % 2) * 50, 100 + row * 290)

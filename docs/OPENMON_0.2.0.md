@@ -6,12 +6,12 @@ The first prototype proved that movement, encounters, turn-based combat, collect
 
 ## Gameplay
 
-- Meet Campkeeper Nara at the field station in Grove Edge. Press **E** nearby to accept the next available assignment.
+- Explore Grove Edge and travel east into Fernwood Trail. Meet Campkeeper Nara at the field station in Grove Edge. Press **E** nearby to accept the next available assignment.
 - Press **J** to open the Field Journal and review quest progress.
 - Press **I** to open the Trail Pack. Field Tonics restore the active companion outside combat.
 - During combat, use **Tonic** to restore health or **Bond Seed** to strengthen the next Befriend attempt.
 - Recruit wild companions, win encounters, gain experience, and unlock new moves at their learnset levels.
-- The Grove Edge encounter table now contains six original creatures.
+- The Grove Edge and Fernwood Trail regions each have their own weighted encounter table, together featuring six original creatures.
 
 ## New portable systems
 

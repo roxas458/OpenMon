@@ -16,7 +16,8 @@ func load_data(data: Dictionary) -> void:
 		var item_id: String = str(item_id_variant)
 		var amount: int = maxi(0, int(data[item_id_variant]))
 		if catalog.has(item_id) and amount > 0:
-			quantities[item_id] = amount
+			var maximum: int = maxi(1, int(catalog[item_id].get("max_stack", 99)))
+			quantities[item_id] = mini(amount, maximum)
 
 
 func count(item_id: String) -> int:
@@ -26,7 +27,11 @@ func count(item_id: String) -> int:
 func add(item_id: String, amount: int = 1) -> bool:
 	if not catalog.has(item_id) or amount <= 0:
 		return false
-	quantities[item_id] = count(item_id) + amount
+	var maximum: int = maxi(1, int(catalog[item_id].get("max_stack", 99)))
+	var updated: int = count(item_id) + amount
+	if updated > maximum:
+		return false
+	quantities[item_id] = updated
 	return true
 
 

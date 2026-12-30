@@ -174,6 +174,10 @@ func _load_or_create_profile() -> void:
 	if loaded.get("ok", false):
 		var profile: Dictionary = loaded.get("profile", {})
 		team.load_data(profile.get("team", {}))
+		for creature_index in range(team.collection.size()):
+			var legacy_creature: Dictionary = team.collection[creature_index]
+			var legacy_species: Dictionary = repository.get_creature(str(legacy_creature.get("species_id", "")))
+			team.collection[creature_index] = CreatureInstanceScript.migrate_legacy(legacy_creature, legacy_species)
 		quest_service.load_data(profile.get("quests", {}))
 		inventory_service.load_data(profile.get("inventory", {}))
 		credits = maxi(0, int(profile.get("credits", 0)))

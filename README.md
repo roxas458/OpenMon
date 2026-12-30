@@ -39,6 +39,8 @@ OpenMon/
 │   ├── items/              # Portable item definitions
 │   ├── quests/             # Portable quest definitions
 │   └── schemas/            # JSON Schemas for portable content
+├── scripts/
+│   └── validate_content.py # Portable data and mirror validation
 ├── .github/
 │   └── workflows/build.yml # Manual desktop build on GitHub Actions
 ├── docs/
@@ -63,7 +65,7 @@ OpenMon/
 
 **Phase:** 0.2.0 local gameplay milestone / pre-alpha.
 
-The Wayfarer update expands Grove Edge with six original creatures, eight moves, level-up move learning, elemental affinity, Campkeeper Nara and a three-step quest chain, a Field Journal, an item pack, credits, Field Tonics, Bond Seeds, and version-2 saves that remain compatible with version-1 profiles. Online co-op is still planned and is not implemented yet. See [docs/OPENMON_0.2.0.md](docs/OPENMON_0.2.0.md).
+The Wayfarer update expands the world from Grove Edge into the woodland region Fernwood Trail, with separate encounter tables, six original creatures, eight moves, level-up move learning, elemental affinity, Campkeeper Nara and a three-step quest chain, a Field Journal, an item pack, credits, Field Tonics, Bond Seeds, and version-2 saves that remain compatible with version-1 profiles. Online co-op is still planned and is not implemented yet. See [docs/OPENMON_0.2.0.md](docs/OPENMON_0.2.0.md).
 
 ## Getting started
 
@@ -87,7 +89,7 @@ No Rust toolchain is needed for the initial Godot prototype.
 
 You do not need Godot on your computer to get a playable build. Open the repository's **Actions** tab, choose **Build OpenMon**, press **Run workflow**, and select `all`, `windows`, or `linux`. Download the ZIP from the completed run's **Artifacts** section.
 
-The workflow is manual-only. It downloads the official Godot 4.8 editor and matching export templates on GitHub's runner, runs the headless tests, and exports standalone Windows x64 and/or Linux x64 builds. The exported game includes its runtime; installing Godot or the editor is not required to play.
+The workflow is manual-only. It downloads the official Godot 4.8 editor and matching export templates on GitHub's runner, validates the portable JSON content and mirrors, runs the headless tests, and exports standalone Windows x64 and/or Linux x64 builds. The exported game includes its runtime; installing Godot or the editor is not required to play.
 
 See [docs/BUILDING.md](docs/BUILDING.md) for details. The first Actions run is still required to verify the build end to end.
 

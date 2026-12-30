@@ -15,13 +15,13 @@ This roadmap is ordered by technical risk. Milestones are goals, not delivery-da
 
 ## Phase 1 — Local vertical slice
 
-- [ ] Player movement and camera in a compact test area.
-- [ ] Data loader for creature and move definitions.
-- [ ] One creature encounter.
-- [ ] Battle state machine, turn order, and action resolution.
-- [ ] Basic battle UI and readable action feedback.
-- [ ] Local collection and party management.
-- [ ] Save/load with explicit schema version.
+- [x] Player movement and camera in a compact test area.
+- [x] Data loader for creature and move definitions.
+- [x] Weighted random creature encounters.
+- [x] Initial turn-based battle state machine, turn order, and action resolution.
+- [x] Basic battle UI and readable action feedback.
+- [x] Local creature collection and six-creature party management.
+- [x] Versioned local save/load with profile and party data.
 
 ## Phase 2 — Co-op foundations
 

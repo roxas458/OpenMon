@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "id": "move.vine_tap",
+  "name": "Vine Tap",
+  "description": "A quick, light strike using a flexible stem.",
+  "element": "grove",
+  "category": "physical",
+  "power": 35,
+  "accuracy": 100,
+  "uses": 30,
+  "priority": 0,
+  "tags": ["contact"]
+}

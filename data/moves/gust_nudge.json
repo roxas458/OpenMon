@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "id": "move.gust_nudge",
+  "name": "Gust Nudge",
+  "description": "A focused puff of wind that pushes into the target.",
+  "element": "wind",
+  "category": "focus",
+  "power": 40,
+  "accuracy": 95,
+  "uses": 25,
+  "priority": 0,
+  "tags": ["ranged"]
+}

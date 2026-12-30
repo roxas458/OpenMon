@@ -1,5 +1,6 @@
-; OpenMon Godot prototype project.
-; Keep this project as an engine adapter; portable rules and content live outside scenes.
+; OpenMon 0.1.0 Godot prototype.
+; The Godot project is an engine adapter. Portable content definitions are mirrored
+; under godot/data for editor/export access; root /data remains the canonical reference.
 
 config_version=5
 
@@ -8,7 +9,7 @@ config_version=5
 config/name="OpenMon"
 run/main_scene="res://scenes/main.tscn"
 config/features=PackedStringArray("4.3", "GL Compatibility")
-config/description="An original cooperative creature-collecting RPG prototype."
+config/description="OpenMon 0.1.0 - an original cooperative creature-collecting RPG prototype."
 
 [display]
 
@@ -23,3 +24,22 @@ window/stretch/mode="canvas_items"
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
 environment/defaults/default_clear_color=Color(0.035, 0.055, 0.08, 1)
+
+[input]
+
+move_up={
+"deadzone": 0.5,
+"events": [Object(InputEventKey, "physical_keycode": 87), Object(InputEventKey, "physical_keycode": 4194320)]
+}
+move_down={
+"deadzone": 0.5,
+"events": [Object(InputEventKey, "physical_keycode": 83), Object(InputEventKey, "physical_keycode": 4194322)]
+}
+move_left={
+"deadzone": 0.5,
+"events": [Object(InputEventKey, "physical_keycode": 65), Object(InputEventKey, "physical_keycode": 4194319)]
+}
+move_right={
+"deadzone": 0.5,
+"events": [Object(InputEventKey, "physical_keycode": 68), Object(InputEventKey, "physical_keycode": 4194321)]
+}

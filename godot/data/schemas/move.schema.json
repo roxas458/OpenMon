@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:openmon:schema:move:v1",
+  "title": "OpenMon Move",
+  "description": "Portable battle action definition.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "id", "name", "description", "element", "category", "power", "accuracy", "uses"],
+  "properties": {
+    "schema_version": { "type": "integer", "const": 1 },
+    "id": { "type": "string", "pattern": "^[a-z0-9]+([._-][a-z0-9]+)*$" },
+    "name": { "type": "string", "minLength": 1, "maxLength": 48 },
+    "description": { "type": "string", "maxLength": 300 },
+    "element": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+    "category": { "type": "string", "enum": ["physical", "focus", "support"] },
+    "power": { "type": "integer", "minimum": 0, "maximum": 250 },
+    "accuracy": { "type": "integer", "minimum": 1, "maximum": 100 },
+    "uses": { "type": "integer", "minimum": 1, "maximum": 99 },
+    "priority": { "type": "integer", "minimum": -10, "maximum": 10, "default": 0 },
+    "tags": { "type": "array", "uniqueItems": true, "items": { "type": "string" } }
+  }
+}

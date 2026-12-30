@@ -33,8 +33,9 @@ The Rust/Bevy port is a planned migration, not an existing feature. See [ENGINE_
 ```text
 OpenMon/
 ├── data/
-│   ├── creatures/          # Original creature definitions
-│   ├── moves/              # Original move definitions
+│   ├── creatures/          # Portable original creature definitions
+│   ├── moves/              # Portable original move definitions
+│   ├── encounters/         # Weighted encounter tables
 │   └── schemas/            # JSON Schemas for portable content
 ├── docs/
 │   ├── ARCHITECTURE.md
@@ -42,9 +43,10 @@ OpenMon/
 │   ├── NETWORK_PROTOCOL.md
 │   └── ROADMAP.md
 ├── godot/
-│   ├── scenes/             # Godot presentation layer
-│   ├── scripts/domain/     # Engine-independent game rules
-│   ├── tests/              # Manual/headless test scripts
+│   ├── data/               # Runtime mirror of portable JSON content
+│   ├── scenes/             # Exploration and player scenes
+│   ├── scripts/            # Data, domain, save, and presentation code
+│   ├── tests/              # Headless gameplay tests
 │   └── project.godot
 ├── CONTRIBUTING.md
 └── ENGINE_PORTABILITY.md
@@ -52,27 +54,31 @@ OpenMon/
 
 ## Current status
 
-**Phase:** foundation / pre-alpha.
+**Phase:** 0.1.0 local gameplay prototype / pre-alpha.
 
-The repository contains the project structure, portability and multiplayer design contracts, portable sample content, a minimal Godot boot scene, and the first deterministic battle-rule prototype. It is not yet a playable game. The next milestone is a small vertical slice: local movement, a test area, loading the original creature data, an encounter, and a basic battle loop.
+The first local vertical slice is implemented: JSON content loading, three original creatures and moves, a top-down Grove Edge test area, walking-triggered weighted encounters, a turn-based battle loop, a six-creature party, recruitment, experience, and versioned local saves. Online co-op is not implemented yet. See [docs/OPENMON_0.1.0.md](docs/OPENMON_0.1.0.md).
 
 ## Getting started
 
 1. Install Godot 4.3 or a compatible Godot 4.x release.
 2. Import `godot/project.godot` in the Godot Project Manager.
-3. Run the project to view the current placeholder boot screen.
+3. Run the project to explore Grove Edge and encounter original creatures.
 
-To run the first headless rule tests from the repository root:
+Run the stage 0.1.0 headless test suite from the repository root:
 
 ```sh
+godot --headless --path godot --script res://tests/test_openmon_010.gd
 godot --headless --path godot --script res://tests/test_battle_rules.gd
 ```
+
+For exported builds, include `*.json` in the non-resource export filter so the runtime content and encounter files are packed.
 
 No Rust toolchain is needed for the initial Godot prototype.
 
 ## Development principles
 
 - Keep game rules independent from Godot nodes, resources, signals, and scene-tree lifecycle.
+- Keep `/data` and `/godot/data` synchronized; `/data` is the portable reference copy.
 - Keep content in versioned data files rather than hardcoding it into scenes.
 - Treat the server as authoritative for shared multiplayer state.
 - Never let one player's save overwrite another player's personal progression.

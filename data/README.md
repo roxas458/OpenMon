@@ -19,4 +19,4 @@ Content is stored as versioned JSON documents so it can be loaded by Godot now a
 - `creatures/mossbit.json` — original sample creature.
 - `moves/vine_tap.json` — original sample move.
 
-These sample definitions demonstrate the format; they are not final balance values.
+These definitions demonstrate the portable format; balance values are provisional. The Godot runtime loads its mirrored copies from `/godot/data` because it cannot reference files outside its project root. Keep both copies synchronized in the same commit.

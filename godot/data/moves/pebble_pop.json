@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "id": "move.pebble_pop",
+  "name": "Pebble Pop",
+  "description": "A small stone flicked toward the target.",
+  "element": "stone",
+  "category": "physical",
+  "power": 38,
+  "accuracy": 95,
+  "uses": 25,
+  "priority": 0,
+  "tags": ["projectile"]
+}

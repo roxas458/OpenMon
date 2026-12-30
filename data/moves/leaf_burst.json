@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "id": "move.leaf_burst",
+  "name": "Leaf Burst",
+  "description": "A focused spiral of leaves that strikes with surprising force.",
+  "element": "grove",
+  "category": "focus",
+  "power": 49,
+  "accuracy": 95,
+  "uses": 18,
+  "priority": 0,
+  "tags": [
+    "ranged"
+  ]
+}

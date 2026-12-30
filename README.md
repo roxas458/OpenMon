@@ -41,7 +41,8 @@ OpenMon/
 │   ├── ARCHITECTURE.md
 │   ├── GAME_DESIGN.md
 │   ├── NETWORK_PROTOCOL.md
-│   └── ROADMAP.md
+│   ├── ROADMAP.md
+│   └── OPENMON_0.1.0.md
 ├── godot/
 │   ├── data/               # Runtime mirror of portable JSON content
 │   ├── scenes/             # Exploration and player scenes

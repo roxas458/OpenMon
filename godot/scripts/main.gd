@@ -57,6 +57,12 @@ var context_hint_label: Label
 
 
 func _ready() -> void:
+	var world_camera: Camera2D = $Player/Camera2D
+	world_camera.limit_left = 0
+	world_camera.limit_top = 0
+	world_camera.limit_right = int(WORLD_WIDTH)
+	world_camera.limit_bottom = int(WORLD_HEIGHT)
+
 	repository = DataRepositoryScript.new()
 	team = PlayerTeamScript.new()
 	encounter_service = EncounterServiceScript.new()
@@ -421,6 +427,7 @@ func _refresh_hud() -> void:
 	if not is_instance_valid(team_label):
 		return
 
+	hud_title.text = "OPENMON  /  " + current_location.to_upper()
 	location_label.text = "Location: %s   |   Sightings: %d   |   Credits: %d" % [current_location, encounter_count, credits]
 	var active: Dictionary = team.get_active_creature()
 	if active.is_empty():

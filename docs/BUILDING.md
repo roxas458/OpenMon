@@ -26,7 +26,7 @@ The workflow:
 1. Downloads the official Godot 4.8 Linux editor binary.
 2. Downloads and installs the matching official 4.8 export templates.
 3. Imports the project in headless editor mode.
-4. Runs `test_openmon_010.gd` and `test_battle_rules.gd`.
+4. Runs the 0.1.0, 0.2.0, 0.3.0, 0.4.0, 0.5.0 and battle-rules headless regression suites.
 5. Exports the selected desktop targets using `godot/export_presets.cfg`.
 6. Uploads the ZIP files as a workflow artifact for 14 days.
 

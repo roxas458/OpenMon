@@ -113,7 +113,7 @@ const RU: Dictionary = {
 	"You arrived at %s.": "Ты прибыл в %s.",
 	"Loading world...": "Загрузка мира…",
 	"Your team": "Твоя команда",
-	"Nara: The old song once travelled from beacon to beacon. Since the Quieting, creatures have grown restless. Find the three beacons and learn what silenced them.": "Нара: Раньше старая песнь переходила от маяка к маяку. После Великой Тишины существа стали беспокойными. Найди три маяка и выясни, что заставило их замолчать."
+	"Nara: The old song once travelled from beacon to beacon. Since the Quieting, creatures have grown restless. Find the three beacons and learn what silenced them.": "Нара: Раньше старая песнь переходила от маяка к маяку. После Великой Тишины существа стали беспокойными. Найди три маяка и выясни, что заставило их замолчать.",
 	"Choose your first companion": "Выбери первого спутника",
 	"Each path grows in a different way. You can only choose once.": "Каждый путь развивается по-своему. Выбрать спутника можно только один раз.",
 	"Choose this companion": "Выбрать спутника",
@@ -161,7 +161,7 @@ const CONTENT_RU: Dictionary = {
 	"item.bond_seed": {"name": "Семя связи", "description": "Ароматное семя, повышающее шанс подружиться с диким существом."},
 	"quest.first_bond": {"name": "Первый друг", "description": "Нара просит подружиться с одним диким существом и понять, как рождается доверие в Роще."},
 	"quest.field_survey": {"name": "Полевые заметки", "description": "Победи в трёх столкновениях, чтобы узнать, как обитатели Рощи защищаются."},
-	"quest.grove_roamer": {"name": "Странник рощи", "description": "Исследуй регион и зафиксируй пять встреч с дикими существами для Нары."}
+	"quest.grove_roamer": {"name": "Странник рощи", "description": "Исследуй регион и зафиксируй пять встреч с дикими существами для Нары."},
 	"creature.elderbloom": {"name": "Староцвет", "description": "Древний хранитель рощи, чья крона раскрывается живым зелёным шатром."},
 	"creature.cragora": {"name": "Скалогром", "description": "Могучий житель горных троп с прочными каменными пластинами."},
 	"creature.zephyroo": {"name": "Ветролёт", "description": "Быстрый воздушный странник, ловящий потоки ветра гибким хохолком."},

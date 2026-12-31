@@ -687,7 +687,8 @@ func _build_ui() -> void:
 	var help := _make_label(_tr("Move: WASD / Arrows    •    E: interact    •    J: journal    •    I: pack    •    K: atlas    •    Esc: settings"), 12, Color(0.61, 0.72, 0.66))
 	help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	settings_box.add_child(help)
-	settings_box.add_child(_make_button(_tr("Close"), _close_settings))	title_panel = _make_panel()
+	settings_box.add_child(_make_button(_tr("Close"), _close_settings))
+	title_panel = _make_panel()
 	title_panel.anchor_left = 0.045
 	title_panel.anchor_top = 0.075
 	title_panel.anchor_right = 0.515

@@ -41,6 +41,17 @@ func load_all() -> Dictionary:
 			if not moves.has(move_id):
 				errors.append("%s references missing move %s." % [species_id, move_id])
 
+	for species_id in creatures:
+		var evolution: Dictionary = creatures[species_id].get("evolution", {})
+		if evolution.is_empty():
+			continue
+		var target_id: String = str(evolution.get("target_species_id", ""))
+		var unlock_level: int = int(evolution.get("unlock_level", 0))
+		if target_id.is_empty() or not creatures.has(target_id) or target_id == str(species_id):
+			errors.append("%s has an invalid evolution target." % species_id)
+		if unlock_level < 2 or unlock_level > 100:
+			errors.append("%s has an invalid evolution unlock level." % species_id)
+
 	for table_id in encounter_tables:
 		var table: Dictionary = encounter_tables[table_id]
 		var entries: Array = table.get("entries", [])
@@ -67,7 +78,7 @@ func load_all() -> Dictionary:
 		var quest: Dictionary = quests[quest_id]
 		var objective_type: String = str(quest.get("objective_type", ""))
 		var objective_target: int = int(quest.get("objective_target", 0))
-		if not ["capture", "win", "encounter"].has(objective_type) or objective_target < 1:
+		if not ["capture", "win", "encounter", "evolve"].has(objective_type) or objective_target < 1:
 			errors.append("%s has an invalid objective." % quest_id)
 		var prerequisite: String = str(quest.get("prerequisite_id", ""))
 		if not prerequisite.is_empty() and not quests.has(prerequisite):

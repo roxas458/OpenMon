@@ -33,7 +33,8 @@
       "enum": [
         "capture",
         "win",
-        "encounter"
+        "encounter",
+        "evolve"
       ]
     },
     "objective_target": {

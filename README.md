@@ -44,7 +44,7 @@ OpenMon/
 ├── .github/
 │   └── workflows/build.yml # Manual desktop build on GitHub Actions
 ├── docs/
-│   ├── OPENMON_0.3.0.md
+│   ├── OPENMON_0.4.0.md
 │   ├── ARCHITECTURE.md
 │   ├── GAME_DESIGN.md
 │   ├── NETWORK_PROTOCOL.md
@@ -64,9 +64,9 @@ OpenMon/
 
 ## Current status
 
-**Phase:** 0.3.0 The Resonance / local pre-alpha.
+**Phase:** 0.4.0 Awakening / local pre-alpha.
 
-The 0.3.0 The Resonance update adds a Russian/English interface, a title screen, persistent settings (language, fullscreen and master volume), a new story hook around the Quieting, three persistent resonance-beacon discoveries, exploration rewards, three additional original creatures (nine total), and continued compatibility with 0.1/0.2 player saves. The game remains a single-player local pre-alpha; online co-op, shared battles and trading are not implemented. See [docs/OPENMON_0.3.0.md](docs/OPENMON_0.3.0.md).
+The 0.4.0 Awakening update adds a one-time choice between three starter companions, three data-driven level-8 evolutions with signature moves, and a Creature Atlas showing owned species across the twelve-form roster. Evolution preserves player nicknames, existing moves, experience, status and proportional health. Nara's field-assignment chain now continues with an evolution objective. Save format version 3 remains able to read version 1 and 2 profiles. The game remains a single-player local pre-alpha; online co-op, shared battles and trading are not implemented. See [docs/OPENMON_0.4.0.md](docs/OPENMON_0.4.0.md).
 
 ## Getting started
 
@@ -80,6 +80,7 @@ Run the headless gameplay regression suites from the repository root:
 godot --headless --path godot --script res://tests/test_openmon_010.gd
 godot --headless --path godot --script res://tests/test_openmon_020.gd
 godot --headless --path godot --script res://tests/test_openmon_030.gd
+godot --headless --path godot --script res://tests/test_openmon_040.gd
 godot --headless --path godot --script res://tests/test_battle_rules.gd
 ```
 
@@ -91,7 +92,7 @@ No Rust toolchain is needed for the initial Godot prototype.
 
 You do not need Godot on your computer to get a playable build. Open the repository's **Actions** tab, choose **Build OpenMon**, press **Run workflow**, and select `all`, `windows`, or `linux`. Download the ZIP from the completed run's **Artifacts** section.
 
-The workflow is manual-only. It downloads the official Godot 4.8 editor and matching export templates on GitHub's runner, validates the portable JSON content and mirrors, runs the headless tests, and exports standalone Windows x64 and/or Linux x64 builds. The exported game includes its runtime; installing Godot or the editor is not required to play.
+The workflow is manual-only. It downloads the official Godot 4.8 editor and matching export templates on GitHub's runner, validates the portable JSON content and mirrors, runs the headless tests (including evolution and starter progression), and exports standalone Windows x64 and/or Linux x64 builds. The exported game includes its runtime; installing Godot or the editor is not required to play.
 
 See [docs/BUILDING.md](docs/BUILDING.md) for details. The first Actions run is still required to verify the build end to end.
 

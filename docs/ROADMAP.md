@@ -48,7 +48,8 @@ The v0.2.0 release remains a local single-player build. Lobby creation and synch
 
 ## Phase 4 — Content and polish
 
-- [ ] Expand original creature roster and move set.
+- [x] Expand original creature roster and move set through the first evolution milestone.
+- [ ] Expand original creature roster and move set beyond the first evolution milestone.
 - [ ] Add more areas, NPCs, quests, and co-op challenges.
 - [ ] Audio, animation, accessibility, settings, and controller support.
 - [ ] Performance and compatibility passes.
@@ -76,3 +77,17 @@ No automatic GitHub Actions build workflow is planned. Validation and builds are
 - [ ] Add animation, original sound effects and ambient music.
 - [ ] Expand the Quieting story with more NPCs, locations and branching field assignments.
 - [ ] Implement a real online lobby and synchronized player presence before shared co-op battles.
+
+
+## 0.4.0 — Awakening
+
+- [x] New profiles choose one of three starter companions before entering the world.
+- [x] Add three original evolved species and three signature moves.
+- [x] Unlock evolution at level 8 with preserved nickname, known moves, status, experience and proportional health.
+- [x] Add a Creature Atlas that tracks owned species and hides uncollected entries.
+- [x] Extend Nara's field-assignment chain with an evolution objective and rewards.
+- [x] Keep profile versions 1 and 2 readable with save format version 3.
+- [x] Add content validation and headless tests for evolution and the new quest.
+- [ ] Replace procedural placeholder scenery and portraits with a cohesive original art pass.
+- [ ] Add animation, sound effects, music, controller support and accessibility options.
+- [ ] Implement online lobby and synchronized player presence before cooperative battles.

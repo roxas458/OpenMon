@@ -1,6 +1,6 @@
 extends RefCounted
 
-const SAVE_VERSION: int = 2
+const SAVE_VERSION: int = 3
 const SAVE_PATH: String = "user://saves/player_save.json"
 
 

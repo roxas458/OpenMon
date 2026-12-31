@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "id": "creature.cragora",
+  "name": "Cragora",
+  "description": "A broad-shouldered ridge dweller with layered stone plates. Its steady steps can reshape a narrow trail.",
+  "elements": [
+    "stone"
+  ],
+  "base_stats": {
+    "health": 72,
+    "power": 70,
+    "guard": 84,
+    "focus": 28,
+    "resistance": 62,
+    "agility": 27
+  },
+  "learnset": [
+    {
+      "move_id": "move.pebble_pop",
+      "unlock_level": 1
+    },
+    {
+      "move_id": "move.stone_roll",
+      "unlock_level": 4
+    },
+    {
+      "move_id": "move.quake_bloom",
+      "unlock_level": 8
+    }
+  ],
+  "height_m": 1.08,
+  "weight_kg": 58,
+  "tags": [
+    "evolved_form",
+    "rocky",
+    "guardian"
+  ]
+}

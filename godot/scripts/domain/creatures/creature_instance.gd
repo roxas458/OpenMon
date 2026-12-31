@@ -81,3 +81,39 @@ static func restore_health(instance: Dictionary) -> Dictionary:
 	restored["current_health"] = maximum
 	restored["status"] = "healthy"
 	return restored
+
+
+static func evolve(instance: Dictionary, source_species: Dictionary, target_species: Dictionary) -> Dictionary:
+	if instance.is_empty() or source_species.is_empty() or target_species.is_empty():
+		return {}
+	var level: int = clampi(int(instance.get("level", 1)), 1, 100)
+	var instance_id: String = str(instance.get("instance_id", ""))
+	if instance_id.is_empty():
+		return {}
+	var evolved: Dictionary = create(target_species, level, instance_id)
+	if evolved.is_empty():
+		return {}
+	var old_stats: Dictionary = instance.get("stats", {})
+	var old_maximum: int = maxi(1, int(old_stats.get("health", 1)))
+	var old_current: int = clampi(int(instance.get("current_health", old_maximum)), 0, old_maximum)
+	var new_maximum: int = maxi(1, int(evolved.get("stats", {}).get("health", 1)))
+	var health_ratio: float = float(old_current) / float(old_maximum)
+	var minimum_health: int = 1 if old_current > 0 else 0
+	evolved["current_health"] = clampi(roundi(health_ratio * float(new_maximum)), minimum_health, new_maximum)
+	evolved["experience"] = maxi(0, int(instance.get("experience", 0)))
+	evolved["status"] = str(instance.get("status", "healthy"))
+	var source_name: String = str(source_species.get("name", ""))
+	var old_nickname: String = str(instance.get("nickname", source_name))
+	var target_name: String = str(target_species.get("name", "Unknown"))
+	evolved["nickname"] = target_name if old_nickname.is_empty() or old_nickname == source_name else old_nickname
+	var combined_moves: Array = instance.get("moves", []).duplicate(true)
+	var unlocked_moves: Array[String] = []
+	for move_id_variant in evolved.get("moves", []):
+		var move_id: String = str(move_id_variant)
+		if not combined_moves.has(move_id):
+			combined_moves.append(move_id)
+			unlocked_moves.append(move_id)
+	evolved["moves"] = combined_moves
+	evolved["new_moves_unlocked"] = unlocked_moves
+	evolved["evolved_from_species_id"] = str(source_species.get("id", ""))
+	return evolved

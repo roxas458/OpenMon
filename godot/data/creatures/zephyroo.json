@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "id": "creature.zephyroo",
+  "name": "Zephyroo",
+  "description": "A swift wind-runner whose ribbon-like crest catches air currents and carries it over distant clearings.",
+  "elements": [
+    "wind"
+  ],
+  "base_stats": {
+    "health": 54,
+    "power": 44,
+    "guard": 42,
+    "focus": 78,
+    "resistance": 66,
+    "agility": 88
+  },
+  "learnset": [
+    {
+      "move_id": "move.gust_nudge",
+      "unlock_level": 1
+    },
+    {
+      "move_id": "move.updraft",
+      "unlock_level": 4
+    },
+    {
+      "move_id": "move.sky_lance",
+      "unlock_level": 8
+    }
+  ],
+  "height_m": 0.86,
+  "weight_kg": 11.2,
+  "tags": [
+    "evolved_form",
+    "wind",
+    "swift"
+  ]
+}

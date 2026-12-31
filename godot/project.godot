@@ -9,7 +9,7 @@ config_version=5
 config/name="OpenMon"
 run/main_scene="res://scenes/main.tscn"
 config/features=PackedStringArray("4.8", "GL Compatibility")
-config/description="OpenMon 0.3.0 - The Resonance. An original creature-collecting adventure."
+config/description="OpenMon 0.4.0 - Awakening. Choose a companion, discover new forms, and complete the creature atlas."
 
 [display]
 
@@ -55,6 +55,10 @@ journal={
 inventory={
 "deadzone": 0.5,
 "events": [Object(InputEventKey, "physical_keycode": 73)]
+}
+atlas={
+"deadzone": 0.5,
+"events": [Object(InputEventKey, "physical_keycode": 75)]
 }
 
 pause_menu={

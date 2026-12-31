@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "id": "quest.new_form",
+  "name": "A New Form",
+  "description": "Witness a companion's awakening and record its new form for Nara.",
+  "objective_type": "evolve",
+  "objective_target": 1,
+  "prerequisite_id": "quest.grove_roamer",
+  "rewards": {
+    "credits": 180,
+    "items": {
+      "item.field_tonic": 2,
+      "item.bond_seed": 3
+    }
+  }
+}

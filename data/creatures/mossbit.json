@@ -30,5 +30,9 @@
     "starter_candidate",
     "forest",
     "gentle"
-  ]
+  ],
+  "evolution": {
+    "target_species_id": "creature.elderbloom",
+    "unlock_level": 8
+  }
 }

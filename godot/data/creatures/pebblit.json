@@ -29,6 +29,11 @@
   "tags": [
     "rocky",
     "sturdy",
-    "curious"
-  ]
+    "curious",
+    "starter_candidate"
+  ],
+  "evolution": {
+    "target_species_id": "creature.cragora",
+    "unlock_level": 8
+  }
 }

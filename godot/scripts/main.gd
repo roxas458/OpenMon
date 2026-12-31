@@ -17,6 +17,7 @@ const CreaturePortraitScript = preload("res://scripts/ui/creature_portrait.gd")
 const LocalizationScript = preload("res://scripts/ui/localization.gd")
 const SettingsServiceScript = preload("res://scripts/infrastructure/settings_service.gd")
 const EchoBeaconServiceScript = preload("res://scripts/domain/progression/echo_beacon_service.gd")
+const EvolutionServiceScript = preload("res://scripts/domain/creatures/evolution_service.gd")
 
 const ECHO_BEACONS = [
 	{"id": "westroot", "position": Vector2(560.0, 480.0), "name": "Westroot Beacon"},
@@ -39,6 +40,7 @@ var battle_session
 var quest_service
 var inventory_service
 var echo_beacon_service
+var evolution_service
 var settings: Dictionary = {}
 var has_existing_save: bool = false
 var echo_reward_claimed: bool = false
@@ -74,6 +76,9 @@ var player_portrait: Control
 var wild_portrait: Control
 var settings_panel: PanelContainer
 var title_panel: PanelContainer
+var starter_panel: PanelContainer
+var atlas_panel: PanelContainer
+var atlas_body_label: Label
 var language_option: OptionButton
 var fullscreen_option: CheckButton
 var volume_slider: HSlider
@@ -99,6 +104,7 @@ func _ready() -> void:
 	quest_service = QuestServiceScript.new()
 	inventory_service = InventoryServiceScript.new()
 	echo_beacon_service = EchoBeaconServiceScript.new()
+	evolution_service = EvolutionServiceScript.new()
 
 	var load_result: Dictionary = repository.load_all()
 	if not load_result.get("ok", false):
@@ -126,6 +132,8 @@ func _process(delta: float) -> void:
 			_close_overlays()
 		elif inventory_panel != null and inventory_panel.visible:
 			_close_overlays()
+		elif atlas_panel != null and atlas_panel.visible:
+			_close_overlays()
 		elif title_panel == null or not title_panel.visible:
 			_open_settings()
 		return
@@ -140,6 +148,13 @@ func _process(delta: float) -> void:
 	if journal_panel != null and journal_panel.visible:
 		return
 	if inventory_panel != null and inventory_panel.visible:
+		return
+	if atlas_panel != null and atlas_panel.visible:
+		return
+	if starter_panel != null and starter_panel.visible:
+		return
+	if Input.is_action_just_pressed("atlas"):
+		_toggle_atlas()
 		return
 	if Input.is_action_just_pressed("journal"):
 		_toggle_journal()
@@ -309,7 +324,6 @@ func _load_or_create_profile() -> void:
 		credits = 0
 		inventory_service.add(FIELD_TONIC_ID, 3)
 		inventory_service.add(BOND_SEED_ID, 2)
-		_add_starter_if_needed()
 		status_message = _tr("Welcome to Grove Edge. Find Nara at the field station to begin your first task.")
 
 
@@ -375,7 +389,11 @@ func _build_ui() -> void:
 	team_box.add_child(menu_actions)
 	menu_actions.add_child(_make_button(_tr("Journal [J]"), _toggle_journal))
 	menu_actions.add_child(_make_button(_tr("Pack [I]"), _toggle_inventory))
-	menu_actions.add_child(_make_button(_tr("Settings"), _open_settings))
+	var utility_actions := HBoxContainer.new()
+	utility_actions.add_theme_constant_override("separation", 6)
+	team_box.add_child(utility_actions)
+	utility_actions.add_child(_make_button(_tr("Atlas [K]"), _toggle_atlas))
+	utility_actions.add_child(_make_button(_tr("Settings"), _open_settings))
 
 	var bottom_panel: PanelContainer = _make_panel()
 	bottom_panel.anchor_left = 0.02
@@ -487,6 +505,31 @@ func _build_ui() -> void:
 	inventory_box.add_child(_make_button(_tr("Buy Bond Seed · %d credits") % BOND_SEED_COST, _on_buy_seed_pressed))
 	inventory_box.add_child(_make_button(_tr("Close"), _close_overlays))
 
+	atlas_panel = _make_panel()
+	atlas_panel.anchor_left = 0.5
+	atlas_panel.anchor_top = 0.5
+	atlas_panel.anchor_right = 0.5
+	atlas_panel.anchor_bottom = 0.5
+	atlas_panel.offset_left = -300
+	atlas_panel.offset_top = -245
+	atlas_panel.offset_right = 300
+	atlas_panel.offset_bottom = 245
+	atlas_panel.visible = false
+	atlas_panel.z_index = 32
+	root.add_child(atlas_panel)
+	var atlas_box := VBoxContainer.new()
+	atlas_box.add_theme_constant_override("separation", 8)
+	atlas_panel.add_child(atlas_box)
+	atlas_box.add_child(_make_label(_tr("CREATURE ATLAS"), 20, Color(0.90, 0.93, 0.82)))
+	atlas_body_label = _make_label("", 14, Color(0.78, 0.86, 0.80))
+	atlas_body_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var atlas_scroll := ScrollContainer.new()
+	atlas_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	atlas_scroll.custom_minimum_size = Vector2(550, 330)
+	atlas_scroll.add_child(atlas_body_label)
+	atlas_box.add_child(atlas_scroll)
+	atlas_box.add_child(_make_button(_tr("Close"), _close_overlays))
+
 	settings_panel = _make_panel()
 	settings_panel.anchor_left = 0.5
 	settings_panel.anchor_top = 0.5
@@ -564,6 +607,53 @@ func _build_ui() -> void:
 	title_box.add_child(_make_button(begin_text, _resume_game))
 	title_box.add_child(_make_button(_tr("Settings"), _open_settings))
 	title_box.add_child(_make_button(_tr("Quit"), _quit_game))
+
+	starter_panel = _make_panel()
+	starter_panel.anchor_left = 0.5
+	starter_panel.anchor_top = 0.5
+	starter_panel.anchor_right = 0.5
+	starter_panel.anchor_bottom = 0.5
+	starter_panel.offset_left = -355
+	starter_panel.offset_top = -225
+	starter_panel.offset_right = 355
+	starter_panel.offset_bottom = 225
+	starter_panel.visible = false
+	starter_panel.z_index = 55
+	root.add_child(starter_panel)
+	var starter_box := VBoxContainer.new()
+	starter_box.alignment = BoxContainer.ALIGNMENT_CENTER
+	starter_box.add_theme_constant_override("separation", 14)
+	starter_panel.add_child(starter_box)
+	var starter_heading := _make_label(_tr("Choose your first companion"), 24, Color(0.90, 0.95, 0.87))
+	starter_heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	starter_box.add_child(starter_heading)
+	var starter_intro := _make_label(_tr("Each path grows in a different way. You can only choose once."), 13, Color(0.72, 0.83, 0.75))
+	starter_intro.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	starter_intro.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	starter_box.add_child(starter_intro)
+	var starter_row := HBoxContainer.new()
+	starter_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	starter_row.add_theme_constant_override("separation", 16)
+	starter_box.add_child(starter_row)
+	for starter_id in ["creature.mossbit", "creature.pebblit", "creature.breezlet"]:
+		var starter_species: Dictionary = repository.get_creature(starter_id)
+		var starter_card := VBoxContainer.new()
+		starter_card.custom_minimum_size = Vector2(190, 185)
+		starter_card.alignment = BoxContainer.ALIGNMENT_CENTER
+		starter_card.add_theme_constant_override("separation", 7)
+		var preview := Control.new()
+		preview.set_script(CreaturePortraitScript)
+		preview.custom_minimum_size = Vector2(170, 105)
+		preview.call("set_creature", CreatureInstanceScript.create(starter_species, 5, "preview_" + starter_id))
+		starter_card.add_child(preview)
+		var starter_name := _make_label(_content_name(starter_species), 16, Color(0.88, 0.94, 0.86))
+		starter_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		starter_card.add_child(starter_name)
+		var choose_button := _make_button(_tr("Choose this companion"), _choose_starter.bind(starter_id))
+		choose_button.custom_minimum_size = Vector2(170, 42)
+		starter_card.add_child(choose_button)
+		starter_row.add_child(starter_card)
+	starter_box.add_child(_make_button(_tr("Back"), _show_title_screen))
 
 
 func _make_panel() -> PanelContainer:
@@ -841,12 +931,20 @@ func _finish_battle(outcome: String) -> void:
 		var winning_creature: Dictionary = battle_session.player
 		var species: Dictionary = repository.get_creature(str(winning_creature.get("species_id", "")))
 		var reward: int = 12 + int(battle_session.wild.get("level", 1)) * 8
-		var updated: Dictionary = CreatureInstanceScript.grant_experience(winning_creature, reward, species)
+		var growth: Dictionary = _grant_experience_and_evolve(winning_creature, reward)
+		var updated: Dictionary = growth.get("creature", winning_creature)
 		team.update_creature(updated)
-		status_message = _tr("%s won the encounter and gained %d experience.") % [_creature_display_name(updated), reward]
+		var evolution_message: String = ""
+		if growth.get("evolved", false):
+			evolution_message = "\n" + _tr("Evolution unlocked: %s → %s!") % [
+				_content_name(repository.get_creature(str(growth.get("from_species_id", "")))),
+				_content_name(repository.get_creature(str(growth.get("to_species_id", ""))))
+			]
+			_record_quest_event("evolve")
+		_record_quest_event("win")
+		status_message = _tr("%s won the encounter and gained %d experience.") % [_creature_display_name(updated), reward] + evolution_message
 		if not updated.get("new_moves_unlocked", []).is_empty():
 			status_message += _tr(" New move learned!")
-		_record_quest_event("win")
 	elif outcome == "captured":
 		status_message = _tr("%s joined your collection!") % _creature_display_name(battle_session.wild)
 		_record_quest_event("capture")
@@ -863,6 +961,20 @@ func _finish_battle(outcome: String) -> void:
 	distance_since_encounter = 0.0
 	_save_game()
 	_refresh_hud()
+
+func _grant_experience_and_evolve(creature: Dictionary, amount: int) -> Dictionary:
+	var source_species: Dictionary = repository.get_creature(str(creature.get("species_id", "")))
+	var updated: Dictionary = CreatureInstanceScript.grant_experience(creature, amount, source_species)
+	var evolution: Dictionary = evolution_service.try_evolve(updated, repository.creatures)
+	if evolution.get("ok", false) and evolution.get("evolved", false):
+		return {
+			"creature": evolution.get("creature", updated),
+			"evolved": true,
+			"from_species_id": evolution.get("from_species_id", ""),
+			"to_species_id": evolution.get("to_species_id", "")
+		}
+	return {"creature": updated, "evolved": false}
+
 
 func _switch_world_creature() -> void:
 	if battle_session != null:
@@ -896,6 +1008,7 @@ func _toggle_journal() -> void:
 		return
 	journal_panel.visible = not journal_panel.visible
 	inventory_panel.visible = false
+	atlas_panel.visible = false
 	if journal_panel.visible:
 		_refresh_journal()
 	player.set_physics_process(not journal_panel.visible)
@@ -906,9 +1019,44 @@ func _toggle_inventory() -> void:
 		return
 	inventory_panel.visible = not inventory_panel.visible
 	journal_panel.visible = false
+	atlas_panel.visible = false
 	if inventory_panel.visible:
 		_refresh_inventory()
 	player.set_physics_process(not inventory_panel.visible)
+
+
+func _toggle_atlas() -> void:
+	if atlas_panel == null or battle_session != null:
+		return
+	atlas_panel.visible = not atlas_panel.visible
+	journal_panel.visible = false
+	inventory_panel.visible = false
+	if atlas_panel.visible:
+		_refresh_atlas()
+	player.set_physics_process(not atlas_panel.visible)
+
+
+func _refresh_atlas() -> void:
+	if atlas_body_label == null or repository == null or team == null:
+		return
+	var owned: Dictionary = {}
+	for creature in team.collection:
+		var species_id: String = str(creature.get("species_id", ""))
+		if not species_id.is_empty():
+			owned[species_id] = int(owned.get(species_id, 0)) + 1
+	var species_ids: Array = repository.creatures.keys()
+	species_ids.sort()
+	var lines: PackedStringArray = []
+	var discovered_count: int = 0
+	for species_id_variant in species_ids:
+		var species_id: String = str(species_id_variant)
+		var species: Dictionary = repository.get_creature(species_id)
+		if owned.has(species_id):
+			discovered_count += 1
+			lines.append("✓  %s  ×%d" % [_content_name(species), int(owned[species_id])])
+		else:
+			lines.append("—  %s" % _tr("Unknown species"))
+	atlas_body_label.text = _tr("Collected %d / %d species") % [discovered_count, species_ids.size()] + "\n\n" + "\n".join(lines)
 
 
 func _close_overlays() -> void:
@@ -916,6 +1064,8 @@ func _close_overlays() -> void:
 		journal_panel.visible = false
 	if inventory_panel != null:
 		inventory_panel.visible = false
+	if atlas_panel != null:
+		atlas_panel.visible = false
 	if battle_session == null:
 		player.set_physics_process(true)
 
@@ -1116,6 +1266,8 @@ func _on_bond_seed_pressed() -> void:
 func _save_game() -> void:
 	if repository == null or team == null:
 		return
+	if not has_existing_save and team.collection.is_empty():
+		return
 	var profile: Dictionary = {
 		"player_name": player_name,
 		"location": current_location,
@@ -1196,11 +1348,18 @@ func _interact_echo_beacon(beacon_id: String) -> void:
 			break
 	credits += 25
 	var active: Dictionary = team.get_active_creature()
+	var evolution_message: String = ""
 	if not active.is_empty():
-		var species: Dictionary = repository.get_creature(str(active.get("species_id", "")))
-		var improved: Dictionary = CreatureInstanceScript.grant_experience(active, 20, species)
+		var growth: Dictionary = _grant_experience_and_evolve(active, 20)
+		var improved: Dictionary = growth.get("creature", active)
 		team.update_creature(improved)
-	status_message = _tr("Beacon discovered: %s. +25 credits and 20 experience.") % beacon_name
+		if growth.get("evolved", false):
+			evolution_message = "\n" + _tr("Evolution unlocked: %s → %s!") % [
+				_content_name(repository.get_creature(str(growth.get("from_species_id", "")))),
+				_content_name(repository.get_creature(str(growth.get("to_species_id", ""))))
+			]
+			_record_quest_event("evolve")
+	status_message = _tr("Beacon discovered: %s. +25 credits and 20 experience.") % beacon_name + evolution_message
 	if echo_beacon_service.is_complete() and not echo_reward_claimed:
 		echo_reward_claimed = true
 		credits += 100
@@ -1263,12 +1422,14 @@ func _open_settings() -> void:
 func _close_settings() -> void:
 	if settings_panel != null:
 		settings_panel.visible = false
-	if title_panel == null or not title_panel.visible:
+	if (title_panel == null or not title_panel.visible) and (starter_panel == null or not starter_panel.visible):
 		if battle_session == null:
 			player.set_physics_process(true)
 
 
 func _show_title_screen() -> void:
+	if starter_panel != null:
+		starter_panel.visible = false
 	if title_panel != null:
 		title_panel.visible = true
 		player.set_physics_process(false)
@@ -1277,12 +1438,40 @@ func _show_title_screen() -> void:
 func _resume_game() -> void:
 	title_panel.visible = false
 	settings_panel.visible = false
+	if not has_existing_save:
+		_show_starter_selection()
+		return
 	player.set_physics_process(true)
 	var display_player_name: String = "Следопыт" if LocalizationScript.language == "ru" and player_name == "Ranger" else player_name
-	if has_existing_save:
-		status_message = _tr("Welcome back, %s. Your progress was restored.") % display_player_name
-	else:
-		status_message = _tr("Welcome to Grove Edge. Find Nara at the field station to begin your first task.")
+	status_message = _tr("Welcome back, %s. Your progress was restored.") % display_player_name
+	_refresh_hud()
+
+
+func _show_starter_selection() -> void:
+	if starter_panel == null:
+		return
+	starter_panel.visible = true
+	player.set_physics_process(false)
+
+
+func _choose_starter(species_id: String) -> void:
+	if has_existing_save or not team.collection.is_empty():
+		return
+	var species: Dictionary = repository.get_creature(species_id)
+	if species.is_empty() or not species.get("tags", []).has("starter_candidate"):
+		status_message = _tr("That starter is unavailable.")
+		_refresh_hud()
+		return
+	var starter: Dictionary = CreatureInstanceScript.create(species, 5, _next_instance_id())
+	if not team.add_creature(starter).get("ok", false):
+		status_message = _tr("That starter is unavailable.")
+		_refresh_hud()
+		return
+	has_existing_save = true
+	starter_panel.visible = false
+	player.set_physics_process(true)
+	status_message = _tr("Welcome to Grove Edge. Find Nara at the field station to begin your first task.")
+	_save_game()
 	_refresh_hud()
 
 

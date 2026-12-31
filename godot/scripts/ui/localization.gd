@@ -22,7 +22,7 @@ const RU: Dictionary = {
 	"Journal [J]": "Дневник [J]",
 	"Pack [I]": "Рюкзак [I]",
 	"Settings": "Настройки",
-	"Move: WASD / Arrows    •    E: interact    •    J: journal    •    I: pack    •    Esc: settings": "Движение: WASD / стрелки  •  E: взаимодействие  •  J: дневник  •  I: рюкзак  •  Esc: настройки",
+	"Move: WASD / Arrows    •    E: interact    •    J: journal    •    I: pack    •    Esc: settings": "Движение: WASD / стрелки  •  E: взаимодействие  •  J: дневник  •  I: рюкзак  •  K: атлас  •  Esc: настройки",
 	"Press E to speak with Nara": "Нажми E, чтобы поговорить с Нарой",
 	"Press E to listen to the beacon": "Нажми E, чтобы прислушаться к маяку",
 	"FIELD JOURNAL": "ПОЛЕВОЙ ДНЕВНИК",
@@ -114,7 +114,17 @@ const RU: Dictionary = {
 	"Loading world...": "Загрузка мира…",
 	"Your team": "Твоя команда",
 	"Nara: The old song once travelled from beacon to beacon. Since the Quieting, creatures have grown restless. Find the three beacons and learn what silenced them.": "Нара: Раньше старая песнь переходила от маяка к маяку. После Великой Тишины существа стали беспокойными. Найди три маяка и выясни, что заставило их замолчать."
+	"Choose your first companion": "Выбери первого спутника",
+	"Each path grows in a different way. You can only choose once.": "Каждый путь развивается по-своему. Выбрать спутника можно только один раз.",
+	"Choose this companion": "Выбрать спутника",
+	"That starter is unavailable.": "Этот стартовый спутник недоступен.",
+	"Atlas [K]": "Атлас [K]",
+	"CREATURE ATLAS": "АТЛАС СУЩЕСТВ",
+	"Collected %d / %d species": "Собрано видов: %d / %d",
+	"Unknown species": "Неизвестный вид",
+	"Evolution unlocked: %s → %s!"
 }
+
 
 const CONTENT_RU: Dictionary = {
 	"creature.mossbit": {"name": "Мохлик", "description": "Любопытный обитатель рощи, собирающий росу под листовым хохолком."},
@@ -139,7 +149,15 @@ const CONTENT_RU: Dictionary = {
 	"quest.first_bond": {"name": "Первый друг", "description": "Нара просит подружиться с одним диким существом и понять, как рождается доверие в Роще."},
 	"quest.field_survey": {"name": "Полевые заметки", "description": "Победи в трёх столкновениях, чтобы узнать, как обитатели Рощи защищаются."},
 	"quest.grove_roamer": {"name": "Странник рощи", "description": "Исследуй регион и зафиксируй пять встреч с дикими существами для Нары."}
+	"creature.elderbloom": {"name": "Староцвет", "description": "Древний хранитель рощи, чья крона раскрывается живым зелёным шатром."},
+	"creature.cragora": {"name": "Скалогром", "description": "Могучий житель горных троп с прочными каменными пластинами."},
+	"creature.zephyroo": {"name": "Ветролёт", "description": "Быстрый воздушный странник, ловящий потоки ветра гибким хохолком."},
+	"move.canopy_crash": {"name": "Обвал кроны"},
+	"move.quake_bloom": {"name": "Каменный всплеск"},
+	"move.sky_lance": {"name": "Небесное копьё"},
+	"quest.new_form": {"name": "Новый облик", "description": "Стань свидетелем пробуждения спутника и расскажи Наре о его новой форме."}
 }
+
 
 
 static func set_language(value: String) -> void:

@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "id": "creature.elderbloom",
+  "name": "Elderbloom",
+  "description": "An ancient grove guardian whose crown unfolds into a living canopy. It shelters smaller creatures beneath its leaves.",
+  "elements": [
+    "grove"
+  ],
+  "base_stats": {
+    "health": 62,
+    "power": 65,
+    "guard": 58,
+    "focus": 66,
+    "resistance": 74,
+    "agility": 45
+  },
+  "learnset": [
+    {
+      "move_id": "move.vine_tap",
+      "unlock_level": 1
+    },
+    {
+      "move_id": "move.leaf_burst",
+      "unlock_level": 4
+    },
+    {
+      "move_id": "move.canopy_crash",
+      "unlock_level": 8
+    }
+  ],
+  "height_m": 0.92,
+  "weight_kg": 24.6,
+  "tags": [
+    "evolved_form",
+    "forest",
+    "guardian"
+  ]
+}

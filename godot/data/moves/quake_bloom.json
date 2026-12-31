@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "id": "move.quake_bloom",
+  "name": "Quake Bloom",
+  "description": "A ring of stone surges upward beneath the target.",
+  "element": "stone",
+  "category": "physical",
+  "power": 62,
+  "accuracy": 90,
+  "uses": 12,
+  "priority": 0,
+  "tags": [
+    "melee"
+  ]
+}

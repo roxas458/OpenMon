@@ -68,8 +68,8 @@ def validate() -> None:
     items = content["items"]
     quests = content["quests"]
 
-    if len(creatures) < 9:
-        raise ValidationError("Expected at least nine original creature definitions for the 0.3.0 field update")
+    if len(creatures) < 12:
+        raise ValidationError("Expected at least twelve original creature definitions for the 0.4.0 awakening update")
     if len(moves) < 8:
         raise ValidationError("Expected at least eight move definitions")
     if len(items) < 2 or len(quests) < 3:
@@ -87,6 +87,14 @@ def validate() -> None:
                 raise ValidationError(f"{creature_id}: unknown move {learned.get('move_id')}")
             if int(learned.get("unlock_level", 0)) < 1:
                 raise ValidationError(f"{creature_id}: unlock_level must be positive")
+        evolution = creature.get("evolution")
+        if evolution:
+            target = evolution.get("target_species_id")
+            unlock_level = int(evolution.get("unlock_level", 0))
+            if target not in creatures or target == creature_id:
+                raise ValidationError(f"{creature_id}: invalid evolution target {target}")
+            if not 2 <= unlock_level <= 100:
+                raise ValidationError(f"{creature_id}: evolution unlock_level must be 2..100")
 
     for move_id, move in moves.items():
         if move.get("category") not in ("physical", "focus"):
@@ -121,7 +129,7 @@ def validate() -> None:
             raise ValidationError(f"{item_id}: unsupported effect {effect}")
 
     for quest_id, quest in quests.items():
-        if quest.get("objective_type") not in ("capture", "win", "encounter"):
+        if quest.get("objective_type") not in ("capture", "win", "encounter", "evolve"):
             raise ValidationError(f"{quest_id}: unsupported objective type")
         if int(quest.get("objective_target", 0)) < 1:
             raise ValidationError(f"{quest_id}: objective_target must be positive")

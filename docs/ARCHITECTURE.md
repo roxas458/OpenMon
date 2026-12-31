@@ -91,3 +91,8 @@ The Godot implementation can begin with folders/modules corresponding to:
 - `infrastructure/network`
 
 The first vertical slice should implement only the minimum necessary modules. Do not create empty abstractions for systems that have no concrete use yet.
+
+
+## Creature growth
+
+`CreatureInstance` owns deterministic instance creation, experience, level-up move learning and evolution data transfer. `EvolutionService` checks the species definition's evolution target and level requirement, then delegates the actual transformation to the instance domain module. The UI supplies the species catalog but does not calculate evolved stats. Creature species, moves and evolution links remain portable JSON under `/data` and are mirrored byte-for-byte under `/godot/data`.

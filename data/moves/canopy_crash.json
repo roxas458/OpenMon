@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "id": "move.canopy_crash",
+  "name": "Canopy Crash",
+  "description": "A heavy strike hidden beneath a collapsing canopy of leaves.",
+  "element": "grove",
+  "category": "physical",
+  "power": 58,
+  "accuracy": 94,
+  "uses": 12,
+  "priority": 0,
+  "tags": [
+    "melee"
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "id": "move.sky_lance",
+  "name": "Sky Lance",
+  "description": "A narrow spear of compressed wind pierces the target.",
+  "element": "wind",
+  "category": "focus",
+  "power": 58,
+  "accuracy": 93,
+  "uses": 14,
+  "priority": 0,
+  "tags": [
+    "ranged"
+  ]
+}

@@ -29,6 +29,11 @@
   "tags": [
     "wind",
     "quick",
-    "playful"
-  ]
+    "playful",
+    "starter_candidate"
+  ],
+  "evolution": {
+    "target_species_id": "creature.zephyroo",
+    "unlock_level": 8
+  }
 }

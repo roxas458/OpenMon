@@ -9,6 +9,7 @@
 - Refined translucent panels, soft shadows, rounded buttons and hover/pressed/focus styles.
 - Expanded world illustration: textured grass, layered broadleaf trees, fern clusters, flower beds, stones, reflective ponds, footbridge, field station and resonance beacons.
 - The title menu hides the exploration HUD; starter selection and resume transitions reveal the correct layer.
+- The explorer now has a layered original vector outfit, field pack, leaf badge, and a light walk-cycle bob.
 
 ## Settings
 
@@ -28,4 +29,4 @@
 
 ## Still not included
 
-OpenMon remains a local single-player pre-alpha. The map uses layered procedural/vector artwork; a full hand-painted tileset, complete animated creature/player sprites, original soundtrack, controller remapping and online multiplayer are not yet implemented. The source has not yet been executed by Godot in this environment, so a successful manual Actions run is required before calling the build verified.
+OpenMon remains a local single-player pre-alpha. The map uses layered procedural/vector artwork; a full hand-painted tileset, full sprite sheets and animation sets for all creatures, original soundtrack, controller remapping and online multiplayer are not yet implemented. The source has not yet been executed by Godot in this environment, so a successful manual Actions run is required before calling the build verified.

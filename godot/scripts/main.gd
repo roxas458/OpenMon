@@ -929,7 +929,6 @@ func _finish_battle(outcome: String) -> void:
 
 	if outcome == "won":
 		var winning_creature: Dictionary = battle_session.player
-		var species: Dictionary = repository.get_creature(str(winning_creature.get("species_id", "")))
 		var reward: int = 12 + int(battle_session.wild.get("level", 1)) * 8
 		var growth: Dictionary = _grant_experience_and_evolve(winning_creature, reward)
 		var updated: Dictionary = growth.get("creature", winning_creature)

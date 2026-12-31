@@ -4,6 +4,7 @@ const DataRepositoryScript = preload("res://scripts/infrastructure/game_data_rep
 const CreatureInstanceScript = preload("res://scripts/domain/creatures/creature_instance.gd")
 const EvolutionServiceScript = preload("res://scripts/domain/creatures/evolution_service.gd")
 const QuestServiceScript = preload("res://scripts/domain/progression/quest_service.gd")
+const SaveServiceScript = preload("res://scripts/infrastructure/save_service.gd")
 
 
 func _initialize() -> void:
@@ -15,7 +16,9 @@ func _initialize() -> void:
 	assert(repository.quests.has("quest.new_form"))
 	_test_starter_candidates(repository)
 	_test_evolution(repository)
+	_test_level_up_then_evolution(repository)
 	_test_evolution_quest(repository)
+	_test_v2_save_compatibility()
 	print("OpenMon 0.4.0: all headless tests passed.")
 	quit(0)
 
@@ -51,6 +54,41 @@ func _test_evolution(repository) -> void:
 	var rejected: Dictionary = service.try_evolve(not_ready, repository.creatures)
 	assert(rejected.get("ok", false))
 	assert(not rejected.get("evolved", true), "Level 7 must not evolve early.")
+
+
+func _test_level_up_then_evolution(repository) -> void:
+	var species: Dictionary = repository.get_creature("creature.mossbit")
+	var instance: Dictionary = CreatureInstanceScript.create(species, 7, "level_up_evolution_test")
+	instance["nickname"] = "Mossy"
+	var levelled: Dictionary = CreatureInstanceScript.grant_experience(
+		instance,
+		CreatureInstanceScript.experience_to_next_level(7),
+		species
+	)
+	assert(int(levelled.get("level", 0)) == 8)
+	assert(levelled.get("nickname") == "Mossy", "A custom nickname must survive level-up.")
+	var service = EvolutionServiceScript.new()
+	var result: Dictionary = service.try_evolve(levelled, repository.creatures)
+	assert(result.get("evolved", false), "The newly reached evolution level should unlock evolution.")
+	assert(result.get("creature", {}).get("nickname") == "Mossy", "A custom nickname must survive evolution after level-up.")
+
+
+func _test_v2_save_compatibility() -> void:
+	var path: String = "user://openmon_020_save_test.json"
+	var absolute_path: String = ProjectSettings.globalize_path(path)
+	DirAccess.make_dir_recursive_absolute(absolute_path.get_base_dir())
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	assert(file != null)
+	file.store_string(JSON.stringify({
+		"save_version": 2,
+		"game_id": "openmon",
+		"profile": {"player_name": "Version Two", "team": {"collection": [], "party_ids": []}}
+	}))
+	file.close()
+	var loaded: Dictionary = SaveServiceScript.load_profile(path)
+	assert(loaded.get("ok", false), "Version 2 saves must remain readable after the v3 upgrade.")
+	assert(loaded.get("profile", {}).get("player_name") == "Version Two")
+	DirAccess.remove_absolute(absolute_path)
 
 
 func _test_evolution_quest(repository) -> void:

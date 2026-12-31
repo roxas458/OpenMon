@@ -53,6 +53,9 @@ static func grant_experience(instance: Dictionary, amount: int, species: Diction
 		return updated
 	var old_moves: Array = updated.get("moves", []).duplicate(true)
 	var old_max_health: int = int(updated.get("stats", {}).get("health", 1))
+	var old_species_name: String = str(species.get("name", "Unknown"))
+	var old_nickname: String = str(updated.get("nickname", old_species_name))
+	var old_status: String = str(updated.get("status", "healthy"))
 	updated["experience"] = int(updated.get("experience", 0)) + amount
 	while int(updated.get("level", 1)) < 100:
 		var required: int = experience_to_next_level(int(updated["level"]))
@@ -66,6 +69,8 @@ static func grant_experience(instance: Dictionary, amount: int, species: Diction
 		var old_health: int = int(updated.get("current_health", old_max_health))
 		rebuilt["experience"] = int(updated["experience"])
 		rebuilt["current_health"] = clampi(old_health + (new_max_health - old_max_health), 0, new_max_health)
+		rebuilt["nickname"] = old_nickname if not old_nickname.is_empty() and old_nickname != old_species_name else old_species_name
+		rebuilt["status"] = old_status
 		var unlocked_moves: Array[String] = []
 		for move_id in rebuilt.get("moves", []):
 			if not old_moves.has(move_id):

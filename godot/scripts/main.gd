@@ -736,7 +736,8 @@ func _build_ui() -> void:
 	title_box.add_child(quit_button)
 	var version_label := _make_label(_tr("VERSION 0.5.0  •  THE AWAKENING"), 10, Color(0.49, 0.63, 0.55))
 	version_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title_box.add_child(version_label)	starter_panel = _make_panel()
+	title_box.add_child(version_label)
+	starter_panel = _make_panel()
 	starter_panel.anchor_left = 0.5
 	starter_panel.anchor_top = 0.5
 	starter_panel.anchor_right = 0.5

@@ -19,8 +19,8 @@ func _initialize() -> void:
 
 func _test_localization() -> void:
 	LocalizationScript.set_language("ru")
-	assert(LocalizationScript.tr("Settings") == "Настройки")
-	assert(LocalizationScript.tr("Grove Edge") == "Зелёная окраина")
+	assert(LocalizationScript.translate_text("Settings") == "Настройки")
+	assert(LocalizationScript.translate_text("Grove Edge") == "Зелёная окраина")
 	assert(LocalizationScript.content_text("creature.fernling", "name", "Fernling") == "Папоротник")
 	assert(LocalizationScript.content_text("creature.flintmole", "name", "Flintmole") == "Кремнекрот")
 	assert(LocalizationScript.content_text("creature.cloudpup", "name", "Cloudpup") == "Облачок")
@@ -28,7 +28,7 @@ func _test_localization() -> void:
 	assert(LocalizationScript.content_text("item.field_tonic", "name", "Field Tonic") == "Походная настойка")
 	assert(LocalizationScript.content_text("quest.first_bond", "name", "A First Friend") == "Первый друг")
 	LocalizationScript.set_language("en")
-	assert(LocalizationScript.tr("Settings") == "Settings")
+	assert(LocalizationScript.translate_text("Settings") == "Settings")
 	assert(LocalizationScript.content_text("creature.fernling", "name", "Fernling") == "Fernling")
 	LocalizationScript.set_language("ru")
 

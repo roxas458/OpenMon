@@ -1453,7 +1453,7 @@ func _save_game() -> void:
 
 
 func _tr(key: String) -> String:
-	return LocalizationScript.tr(key)
+	return LocalizationScript.translate_text(key)
 
 
 func _content_name(definition: Dictionary) -> String:

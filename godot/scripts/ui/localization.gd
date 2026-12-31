@@ -177,7 +177,7 @@ static func set_language(value: String) -> void:
 	language = "en" if value.to_lower() == "en" else "ru"
 
 
-static func tr(key: String) -> String:
+static func translate_text(key: String) -> String:
 	if language == "ru":
 		return str(RU.get(key, key))
 	return key

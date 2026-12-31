@@ -122,7 +122,20 @@ const RU: Dictionary = {
 	"CREATURE ATLAS": "АТЛАС СУЩЕСТВ",
 	"Collected %d / %d species": "Собрано видов: %d / %d",
 	"Unknown species": "Неизвестный вид",
-	"Evolution unlocked: %s → %s!"
+	"Evolution unlocked: %s → %s!",
+	"AN ORIGINAL CREATURE ADVENTURE": "ОРИГИНАЛЬНОЕ ПРИКЛЮЧЕНИЕ О СОЗДАНИЯХ",
+	"THE RESONANCE": "РЕЗОНАНС",
+	"12 SPECIES  •  5 ELEMENTS  •  A WORLD TO DISCOVER": "12 ВИДОВ  •  5 СТИХИЙ  •  МИР ДЛЯ ОТКРЫТИЙ",
+	"Window size": "Размер окна",
+	"Vertical sync": "Вертикальная синхронизация",
+	"Interface": "Интерфейс",
+	"Interface scale": "Масштаб интерфейса",
+	"Small": "Маленький",
+	"Normal": "Обычный",
+	"Large": "Большой",
+	"Audio": "Звук",
+	"VERSION 0.5.0  •  THE AWAKENING": "ВЕРСИЯ 0.5.0  •  ПРОБУЖДЕНИЕ"
+
 }
 
 

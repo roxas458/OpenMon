@@ -91,3 +91,17 @@ No automatic GitHub Actions build workflow is planned. Validation and builds are
 - [ ] Replace procedural placeholder scenery and portraits with a cohesive original art pass.
 - [ ] Add animation, sound effects, music, controller support and accessibility options.
 - [ ] Implement online lobby and synchronized player presence before cooperative battles.
+
+
+## 0.5.0 — The Living World
+
+- [x] Replace the plain title card with an illustrated full-screen menu and animated fireflies.
+- [x] Bundle Nunito Sans with Cyrillic glyphs and its SIL Open Font License.
+- [x] Add a shared interface theme with refined panels, buttons, focus, hover and pressed states.
+- [x] Expand window settings: resolution, fullscreen, VSync, UI scale, language and master volume.
+- [x] Add layered ground detail, grass, broadleaf trees, water, ripples, bridge, field station and beacon artwork.
+- [x] Keep the title menu, starter-selection overlay and exploration HUD from drawing over each other.
+- [x] Add settings round-trip regression coverage.
+- [ ] Replace the remaining procedural character/creature placeholders with a complete original sprite set and animation system.
+- [ ] Add original soundtrack, ambient audio, battle sound effects and accessibility/controller remapping.
+- [ ] Implement online lobby and synchronized player presence before cooperative battles.

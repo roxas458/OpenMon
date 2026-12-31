@@ -12,3 +12,12 @@ Before adding external material:
 4. Do not add assets extracted from commercial games or assets whose redistribution rights are unclear.
 
 This file must be updated whenever third-party material is introduced.
+
+
+## Nunito Sans
+
+- **Asset:** Nunito Sans variable font, `NunitoSans[YTLC,opsz,wdth,wght].ttf`
+- **Author:** The Nunito Sans Project Authors.
+- **Source:** https://github.com/google/fonts/tree/main/ofl/nunitosans
+- **License:** SIL Open Font License 1.1. The full license is included at `godot/fonts/OFL.txt`.
+- **Use:** bundled as the game's interface font; supports Latin and Cyrillic UI.

@@ -18,6 +18,10 @@ const LocalizationScript = preload("res://scripts/ui/localization.gd")
 const SettingsServiceScript = preload("res://scripts/infrastructure/settings_service.gd")
 const EchoBeaconServiceScript = preload("res://scripts/domain/progression/echo_beacon_service.gd")
 const EvolutionServiceScript = preload("res://scripts/domain/creatures/evolution_service.gd")
+const MenuBackdropScript = preload("res://scripts/ui/menu_backdrop.gd")
+const OpenMonTheme = preload("res://ui/openmon_theme.tres")
+const OpenMonFont = preload("res://fonts/NunitoSans[YTLC,opsz,wdth,wght].ttf")
+const WINDOW_RESOLUTIONS: Array[Vector2i] = [Vector2i(1280, 720), Vector2i(1440, 810), Vector2i(1600, 900), Vector2i(1920, 1080)]
 
 const ECHO_BEACONS = [
 	{"id": "westroot", "position": Vector2(560.0, 480.0), "name": "Westroot Beacon"},
@@ -82,6 +86,11 @@ var atlas_body_label: Label
 var language_option: OptionButton
 var fullscreen_option: CheckButton
 var volume_slider: HSlider
+var resolution_option: OptionButton
+var vsync_option: CheckButton
+var ui_scale_option: OptionButton
+var menu_backdrop: Control
+var hud_panels: Array[Control] = []
 var ui_root: Control
 
 
@@ -199,96 +208,156 @@ func _process(delta: float) -> void:
 			_start_random_encounter()
 
 func _draw() -> void:
-	draw_rect(Rect2(Vector2.ZERO, Vector2(WORLD_WIDTH, WORLD_HEIGHT)), Color(0.12, 0.25, 0.17), true)
-
-	for x in range(30, int(WORLD_WIDTH), 90):
-		for y in range(30, int(WORLD_HEIGHT), 90):
-			var shade: Color = Color(0.14, 0.29, 0.19) if ((int(x / 90) + int(y / 90)) % 2 == 0) else Color(0.13, 0.27, 0.18)
-			draw_rect(Rect2(Vector2(x, y), Vector2(88, 88)), shade, true)
-
-	# A winding pale trail through the test area.
-	var trail_points: PackedVector2Array = PackedVector2Array([
-		Vector2(0, 920), Vector2(420, 860), Vector2(760, 900),
-		Vector2(1120, 760), Vector2(1510, 790), Vector2(1900, 620),
-		Vector2(2200, 590), Vector2(2460, 690), Vector2(2810, 610),
-		Vector2(3180, 760), Vector2(3500, 690), Vector2(3800, 720)
+	draw_rect(Rect2(Vector2.ZERO, Vector2(WORLD_WIDTH, WORLD_HEIGHT)), Color("#263b2d"), true)
+	for band in range(15):
+		var band_y: float = float(band) * WORLD_HEIGHT / 15.0
+		var shade: Color = Color("#2a4533").lerp(Color("#1e352c"), float(band) / 15.0)
+		draw_rect(Rect2(0, band_y, WORLD_WIDTH, WORLD_HEIGHT / 15.0 + 1.0), shade, true)
+	for patch in range(42):
+		var patch_position := Vector2(45 + (patch * 271) % 3690, 40 + (patch * 193) % 1390)
+		var patch_color: Color = Color("#35543a") if patch % 2 == 0 else Color("#304b35")
+		draw_circle(patch_position, 34.0 + float(patch % 5) * 7.0, Color(patch_color.r, patch_color.g, patch_color.b, 0.23))
+	for blade in range(360):
+		var grass_position := Vector2(18 + (blade * 149) % 3760, 22 + (blade * 239) % 1450)
+		if grass_position.distance_to(Vector2(1740, 1120)) < 205.0 or grass_position.distance_to(Vector2(2950, 1150)) < 220.0:
+			continue
+		var grass_tone: Color = Color("#8da96a", 0.50) if blade % 3 == 0 else Color("#668d58", 0.56)
+		draw_line(grass_position, grass_position + Vector2(-4, -10 - (blade % 5)), grass_tone, 2.0, true)
+		if blade % 4 == 0:
+			draw_line(grass_position + Vector2(3, 0), grass_position + Vector2(7, -8), Color("#a3b87a", 0.38), 1.5, true)
+	var trail_points := PackedVector2Array([
+		Vector2(-20, 922), Vector2(420, 862), Vector2(760, 902),
+		Vector2(1120, 762), Vector2(1510, 792), Vector2(1900, 622),
+		Vector2(2200, 592), Vector2(2460, 692), Vector2(2810, 612),
+		Vector2(3180, 762), Vector2(3500, 692), Vector2(3820, 722)
 	])
 	for index in range(trail_points.size() - 1):
-		draw_line(trail_points[index], trail_points[index + 1], Color(0.48, 0.43, 0.30), 74.0, true)
-		draw_line(trail_points[index], trail_points[index + 1], Color(0.58, 0.52, 0.36), 3.0, true)
-
-	# Pond and shore.
-	draw_circle(Vector2(1740, 1120), 185.0, Color(0.10, 0.22, 0.19))
-	draw_circle(Vector2(1740, 1120), 165.0, Color(0.18, 0.43, 0.54))
-	draw_arc(Vector2(1740, 1120), 165.0, 0.0, TAU, 96, Color(0.36, 0.66, 0.70), 4.0)
-
-	# Stylized trees around the edges of the clearing.
+		draw_line(trail_points[index] + Vector2(0, 9), trail_points[index + 1] + Vector2(0, 9), Color("#15291e", 0.34), 122.0, true)
+		draw_line(trail_points[index], trail_points[index + 1], Color("#716344"), 116.0, true)
+		draw_line(trail_points[index], trail_points[index + 1], Color("#9b8760"), 98.0, true)
+		draw_line(trail_points[index], trail_points[index + 1], Color("#b09a6b", 0.54), 2.0, true)
+	_draw_pond(Vector2(1740, 1120), 180.0, Color("#3d8290"))
+	_draw_pond(Vector2(2950, 1150), 198.0, Color("#347984"))
 	for row in range(5):
 		for column in range(9):
-			var tree_position: Vector2 = Vector2(110 + column * 245 + (row % 2) * 55, 90 + row * 300)
-			if tree_position.distance_to(Vector2(1740, 1120)) < 260.0:
+			var tree_position := Vector2(110 + column * 245 + (row % 2) * 55, 90 + row * 300)
+			if tree_position.distance_to(Vector2(1740, 1120)) < 265.0 or tree_position.distance_to(Vector2(920, 730)) < 265.0:
 				continue
-			if tree_position.distance_to(Vector2(920, 730)) < 250.0:
-				continue
-			draw_circle(tree_position + Vector2(0, 12), 34.0, Color(0.04, 0.11, 0.07, 0.45))
-			draw_circle(tree_position, 38.0, Color(0.08, 0.20, 0.12))
-			draw_circle(tree_position + Vector2(-9, -8), 25.0, Color(0.19, 0.37, 0.19))
-			draw_circle(tree_position + Vector2(13, 4), 22.0, Color(0.14, 0.31, 0.16))
-
-	# Fernwood Trail is a denser, cooler woodland beyond the eastern ridge.
+			_draw_tree(tree_position, 0.82 + float((row + column) % 3) * 0.12, (row + column) % 4)
 	for row in range(5):
 		for column in range(7):
 			var forest_position := Vector2(2320 + column * 225 + (row % 2) * 50, 100 + row * 290)
-			if forest_position.distance_to(Vector2(2950, 1150)) < 245.0:
+			if forest_position.distance_to(Vector2(2950, 1150)) < 252.0:
 				continue
-			draw_circle(forest_position + Vector2(0, 12), 38.0, Color(0.025, 0.08, 0.09, 0.5))
-			draw_circle(forest_position, 43.0, Color(0.045, 0.14, 0.15))
-			draw_circle(forest_position + Vector2(-11, -10), 28.0, Color(0.11, 0.29, 0.26))
-			draw_circle(forest_position + Vector2(14, 5), 23.0, Color(0.08, 0.23, 0.22))
-	for index in range(34):
+			_draw_tree(forest_position, 1.0 + float((row + column) % 3) * 0.13, (row + column + 1) % 4)
+	for index in range(76):
 		var fern_position := Vector2(2260 + (index * 113) % 1480, 75 + (index * 179) % 1330)
-		draw_line(fern_position, fern_position + Vector2(-4, -10), Color(0.43, 0.61, 0.39, 0.75), 2.0, true)
-		draw_line(fern_position, fern_position + Vector2(5, -12), Color(0.43, 0.61, 0.39, 0.75), 2.0, true)
-	# A second pool marks a quiet clearing in the trail.
-	draw_circle(Vector2(2950, 1150), 205.0, Color(0.035, 0.13, 0.14))
-	draw_circle(Vector2(2950, 1150), 178.0, Color(0.13, 0.34, 0.40))
-	draw_arc(Vector2(2950, 1150), 178.0, 0.0, TAU, 96, Color(0.34, 0.61, 0.63), 4.0)
-
-	# Small flowers and grass tufts.
-	for index in range(42):
-		var flower_position: Vector2 = Vector2(75 + (index * 137) % 2020, 75 + (index * 211) % 1340)
+		draw_line(fern_position, fern_position + Vector2(-8, -16), Color("#739c68", 0.70), 2.4, true)
+		draw_line(fern_position, fern_position + Vector2(0, -21), Color("#9db47a", 0.68), 2.4, true)
+		draw_line(fern_position, fern_position + Vector2(9, -15), Color("#638d60", 0.72), 2.4, true)
+	for flower_index in range(74):
+		var flower_position := Vector2(75 + (flower_index * 137) % 2020, 75 + (flower_index * 211) % 1340)
 		if flower_position.distance_to(Vector2(1740, 1120)) > 205.0:
-			draw_circle(flower_position, 3.0, Color(0.82, 0.79, 0.57, 0.8))
-
-	# Old footbridge and weathered survey stones around the lake.
-	draw_rect(Rect2(Vector2(1640, 1100), Vector2(200, 36)), Color(0.34, 0.27, 0.18), true)
-	for plank in range(7):
-		draw_line(Vector2(1652 + plank * 28, 1100), Vector2(1652 + plank * 28, 1136), Color(0.62, 0.49, 0.31), 3.0, true)
-	var font: Font = ThemeDB.fallback_font
-	if font != null:
-		draw_string(font, Vector2(220, 210), _tr("Grove Edge").to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, 25, Color(0.75, 0.88, 0.70, 0.75))
-		draw_string(font, Vector2(2500, 210), _tr("Fernwood Trail").to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, 25, Color(0.62, 0.83, 0.81, 0.75))
-	# Resonance beacons are visible landmarks and persistent exploration objectives.
+			_draw_flower(flower_position, flower_index % 4)
+	for stone_index in range(32):
+		var stone_position := Vector2(120 + (stone_index * 311) % 3650, 100 + (stone_index * 173) % 1300)
+		if stone_position.distance_to(Vector2(920, 620)) > 280.0:
+			draw_circle(stone_position + Vector2(2, 4), 8.0, Color("#15251e", 0.35))
+			draw_circle(stone_position, 7.0, Color("#7d8870", 0.74))
+			draw_arc(stone_position + Vector2(-1, -1), 5.0, PI, TAU, 16, Color("#bdc0a0", 0.45), 1.3)
+	draw_rect(Rect2(Vector2(1630, 1094), Vector2(220, 42)), Color("#352a1e"), true)
+	draw_rect(Rect2(Vector2(1634, 1092), Vector2(212, 34)), Color("#926f45"), true)
+	for plank in range(9):
+		draw_line(Vector2(1644 + plank * 24, 1094), Vector2(1644 + plank * 24, 1128), Color("#d0a873", 0.78), 3.0, true)
+	draw_line(Vector2(1630, 1091), Vector2(1850, 1091), Color("#d9bd87"), 4.0, true)
 	for beacon in ECHO_BEACONS:
-		var beacon_position: Vector2 = beacon["position"]
-		var found: bool = echo_beacon_service != null and echo_beacon_service.is_discovered(str(beacon["id"]))
-		var glow_color: Color = Color(0.39, 0.83, 0.73, 0.35) if not found else Color(0.88, 0.78, 0.43, 0.35)
-		draw_circle(beacon_position, 72.0, glow_color)
-		draw_circle(beacon_position, 48.0, Color(0.12, 0.23, 0.21, 0.9))
-		draw_rect(Rect2(beacon_position + Vector2(-13, -38), Vector2(26, 76)), Color(0.34, 0.47, 0.42), true)
-		draw_rect(Rect2(beacon_position + Vector2(-18, -46), Vector2(36, 12)), Color(0.55, 0.70, 0.60), true)
-		draw_circle(beacon_position + Vector2(0, -49), 9.0, Color(0.52, 0.94, 0.83) if not found else Color(0.96, 0.83, 0.47))
-		draw_arc(beacon_position, 59.0, 0.0, TAU, 48, Color(0.60, 0.88, 0.78, 0.65), 2.0, true)
+		_draw_beacon(beacon["position"], echo_beacon_service != null and echo_beacon_service.is_discovered(str(beacon["id"])))
+	_draw_field_station()
+	if OpenMonFont != null:
+		draw_string(OpenMonFont, Vector2(220, 210), _tr("Grove Edge").to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, 25, Color("#c4d9ac", 0.90))
+		draw_string(OpenMonFont, Vector2(2500, 210), _tr("Fernwood Trail").to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, 25, Color("#a5c9c4", 0.90))
 
-	# Campkeeper Nara and the field station.
-	draw_rect(Rect2(Vector2(820.0, 510.0), Vector2(200.0, 64.0)), Color(0.29, 0.24, 0.16))
-	draw_rect(Rect2(Vector2(830.0, 518.0), Vector2(180.0, 48.0)), Color(0.48, 0.40, 0.27))
-	draw_rect(Rect2(Vector2(850.0, 532.0), Vector2(140.0, 8.0)), Color(0.66, 0.57, 0.38))
-	draw_circle(CAMPKEEPER_POSITION + Vector2(0, 15), 16.0, Color(0.04, 0.10, 0.08, 0.45))
-	draw_rect(Rect2(CAMPKEEPER_POSITION + Vector2(-10, -4), Vector2(20, 32)), Color(0.70, 0.52, 0.31))
-	draw_circle(CAMPKEEPER_POSITION + Vector2(0, -13), 11.0, Color(0.91, 0.72, 0.56))
-	draw_arc(CAMPKEEPER_POSITION + Vector2(0, -14), 11.0, PI, TAU, 20, Color(0.20, 0.16, 0.12), 4.0)
-	draw_rect(Rect2(CAMPKEEPER_POSITION + Vector2(-12, -25), Vector2(24, 6)), Color(0.21, 0.34, 0.27))
+
+func _draw_pond(center: Vector2, radius: float, water_color: Color) -> void:
+	draw_circle(center + Vector2(0, 12), radius + 16.0, Color("#102820", 0.48))
+	draw_circle(center, radius + 9.0, Color("#62775c"))
+	draw_circle(center, radius, water_color)
+	draw_circle(center + Vector2(-32, -40), radius * 0.70, Color("#79b5b4", 0.14))
+	draw_arc(center, radius * 0.80, 0.0, TAU, 96, Color("#acd5c7", 0.55), 3.0, true)
+	draw_arc(center + Vector2(-8, 4), radius * 0.58, 0.0, TAU, 96, Color("#b7e0ce", 0.34), 2.0, true)
+	for ripple in range(5):
+		var ripple_y: float = center.y - 66.0 + float(ripple) * 29.0
+		draw_line(Vector2(center.x - 52.0 + ripple * 8.0, ripple_y), Vector2(center.x + 38.0 + ripple * 7.0, ripple_y), Color("#d1e8cc", 0.36), 2.0, true)
+	draw_circle(center + Vector2(-44, -30), 5.0, Color("#e0e8c7", 0.74))
+
+
+func _draw_tree(position: Vector2, tree_scale: float, variant: int) -> void:
+	var shadow := position + Vector2(4.0, 20.0 * tree_scale)
+	draw_set_transform(shadow, 0.0, Vector2(1.48 * tree_scale, 0.46 * tree_scale))
+	draw_circle(Vector2.ZERO, 36.0, Color("#081a12", 0.40))
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	draw_line(position + Vector2(0, 18.0 * tree_scale), position + Vector2(0, -45.0 * tree_scale), Color("#604a31"), 12.0 * tree_scale, true)
+	draw_line(position + Vector2(-2, -4.0 * tree_scale), position + Vector2(-22.0 * tree_scale, -28.0 * tree_scale), Color("#80613a"), 5.0 * tree_scale, true)
+	var base: Color = Color("#254c34") if variant % 2 == 0 else Color("#1d493f")
+	var highlight: Color = Color("#4c7850") if variant % 2 == 0 else Color("#367063")
+	draw_circle(position + Vector2(-4, -43.0 * tree_scale), 42.0 * tree_scale, Color("#132f22"))
+	draw_circle(position + Vector2(-13.0 * tree_scale, -53.0 * tree_scale), 35.0 * tree_scale, base)
+	draw_circle(position + Vector2(17.0 * tree_scale, -42.0 * tree_scale), 31.0 * tree_scale, base.darkened(0.08))
+	draw_circle(position + Vector2(-25.0 * tree_scale, -28.0 * tree_scale), 24.0 * tree_scale, highlight)
+	draw_circle(position + Vector2(7.0 * tree_scale, -66.0 * tree_scale), 22.0 * tree_scale, highlight.lightened(0.08))
+	draw_arc(position + Vector2(-10.0 * tree_scale, -54.0 * tree_scale), 30.0 * tree_scale, PI, TAU * 0.95, 32, Color("#99b878", 0.40), 2.0 * tree_scale, true)
+	if variant == 1:
+		draw_circle(position + Vector2(25.0 * tree_scale, -66.0 * tree_scale), 7.0 * tree_scale, Color("#dfbd76", 0.88))
+
+
+func _draw_flower(position: Vector2, variant: int) -> void:
+	var petal_color: Color = Color("#e8d59b") if variant % 2 == 0 else Color("#dcaab0")
+	for petal in range(4):
+		var angle: float = float(petal) * PI * 0.5
+		var offset := Vector2(cos(angle), sin(angle)) * 4.0
+		draw_circle(position + offset, 2.8, petal_color)
+	draw_circle(position, 2.2, Color("#c6a85b"))
+
+
+func _draw_beacon(position: Vector2, discovered: bool) -> void:
+	var glow: Color = Color("#8be0bd", 0.12) if not discovered else Color("#edcd84", 0.18)
+	draw_circle(position, 94.0, glow)
+	draw_circle(position, 72.0, Color("#6aab8a", 0.09))
+	draw_arc(position, 68.0, 0.0, TAU, 72, Color("#a9e3c7", 0.52), 3.0, true)
+	draw_circle(position + Vector2(0, 22), 34.0, Color("#142a22"))
+	draw_colored_polygon(PackedVector2Array([
+		position + Vector2(-22, 38), position + Vector2(-20, -38),
+		position + Vector2(-12, -55), position + Vector2(12, -55),
+		position + Vector2(20, -38), position + Vector2(22, 38)
+	]), Color("#526e5d"))
+	draw_rect(Rect2(position + Vector2(-19, -15), Vector2(38, 11)), Color("#78977a"))
+	draw_rect(Rect2(position + Vector2(-25, 37), Vector2(50, 9)), Color("#9a8b64"))
+	draw_circle(position + Vector2(0, -58), 11.0, Color("#b3f0d7") if not discovered else Color("#f0d28a"))
+	draw_circle(position + Vector2(0, -58), 5.0, Color("#f4ffdf"))
+
+
+func _draw_field_station() -> void:
+	draw_rect(Rect2(Vector2(805, 544), Vector2(232, 114)), Color("#342a1e"))
+	draw_rect(Rect2(Vector2(816, 552), Vector2(210, 98)), Color("#8f6941"))
+	draw_colored_polygon(PackedVector2Array([
+		Vector2(790, 558), Vector2(922, 486), Vector2(1054, 558),
+		Vector2(1038, 574), Vector2(922, 516), Vector2(806, 574)
+	]), Color("#4a5f45"))
+	draw_rect(Rect2(Vector2(842, 577), Vector2(48, 73)), Color("#503a2a"))
+	draw_rect(Rect2(Vector2(849, 584), Vector2(34, 66)), Color("#b18a57"))
+	draw_rect(Rect2(Vector2(924, 576), Vector2(67, 45)), Color("#445b4a"))
+	draw_rect(Rect2(Vector2(933, 584), Vector2(50, 37)), Color("#edc88a"))
+	draw_rect(Rect2(Vector2(808, 660), Vector2(228, 7)), Color("#c29a62"))
+	for post in range(6):
+		var x: float = 795.0 + post * 44.0
+		draw_line(Vector2(x, 650), Vector2(x, 684), Color("#9c845b"), 5.0, true)
+	draw_line(Vector2(795, 664), Vector2(1015, 664), Color("#c1a06b"), 4.0, true)
+	draw_circle(CAMPKEEPER_POSITION + Vector2(0, 24), 18.0, Color("#10271e", 0.55))
+	draw_rect(Rect2(CAMPKEEPER_POSITION + Vector2(-13, -2), Vector2(26, 40)), Color("#bd8752"))
+	draw_rect(Rect2(CAMPKEEPER_POSITION + Vector2(-14, 14), Vector2(28, 7)), Color("#557e60"))
+	draw_circle(CAMPKEEPER_POSITION + Vector2(0, -16), 14.0, Color("#e8bb91"))
+	draw_arc(CAMPKEEPER_POSITION + Vector2(0, -18), 14.0, PI, TAU, 22, Color("#4d3626"), 5.0, true)
+	draw_rect(Rect2(CAMPKEEPER_POSITION + Vector2(-15, -31), Vector2(30, 7)), Color("#45664b"))
 
 
 func _load_or_create_profile() -> void:
@@ -350,7 +419,15 @@ func _build_ui() -> void:
 	ui_root = root
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_PASS
+	root.theme = OpenMonTheme
+	root.resized.connect(_apply_ui_scale)
 	ui_layer.add_child(root)
+	menu_backdrop = Control.new()
+	menu_backdrop.set_script(MenuBackdropScript)
+	menu_backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	menu_backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	menu_backdrop.visible = false
+	root.add_child(menu_backdrop)
 
 	var top_panel: PanelContainer = _make_panel()
 	top_panel.anchor_left = 0.02
@@ -358,6 +435,7 @@ func _build_ui() -> void:
 	top_panel.anchor_right = 0.46
 	top_panel.anchor_bottom = 0.17
 	root.add_child(top_panel)
+	hud_panels.append(top_panel)
 	var top_box := VBoxContainer.new()
 	top_box.add_theme_constant_override("separation", 4)
 	top_panel.add_child(top_box)
@@ -373,6 +451,7 @@ func _build_ui() -> void:
 	team_panel.anchor_right = 0.98
 	team_panel.anchor_bottom = 0.30
 	root.add_child(team_panel)
+	hud_panels.append(team_panel)
 	var team_box := VBoxContainer.new()
 	team_box.add_theme_constant_override("separation", 5)
 	team_panel.add_child(team_box)
@@ -401,6 +480,7 @@ func _build_ui() -> void:
 	bottom_panel.anchor_right = 0.98
 	bottom_panel.anchor_bottom = 0.98
 	root.add_child(bottom_panel)
+	hud_panels.append(bottom_panel)
 	var bottom_box := VBoxContainer.new()
 	bottom_box.add_theme_constant_override("separation", 3)
 	bottom_panel.add_child(bottom_box)
@@ -535,19 +615,21 @@ func _build_ui() -> void:
 	settings_panel.anchor_top = 0.5
 	settings_panel.anchor_right = 0.5
 	settings_panel.anchor_bottom = 0.5
-	settings_panel.offset_left = -245
-	settings_panel.offset_top = -225
-	settings_panel.offset_right = 245
-	settings_panel.offset_bottom = 225
+	settings_panel.offset_left = -310
+	settings_panel.offset_top = -285
+	settings_panel.offset_right = 310
+	settings_panel.offset_bottom = 285
 	settings_panel.visible = false
 	settings_panel.z_index = 60
 	root.add_child(settings_panel)
 	var settings_box := VBoxContainer.new()
-	settings_box.add_theme_constant_override("separation", 13)
+	settings_box.add_theme_constant_override("separation", 11)
 	settings_panel.add_child(settings_box)
-	settings_box.add_child(_make_label(_tr("SETTINGS"), 22, Color(0.90, 0.93, 0.82)))
+	var settings_heading := _make_label(_tr("SETTINGS"), 26, Color(0.92, 0.96, 0.88))
+	settings_heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	settings_box.add_child(settings_heading)
 	var language_row := HBoxContainer.new()
-	language_row.add_child(_make_label(_tr("Language"), 14, Color(0.78, 0.86, 0.80)))
+	language_row.add_child(_make_label(_tr("Language"), 15, Color(0.78, 0.86, 0.80)))
 	language_option = OptionButton.new()
 	language_option.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	language_option.add_item("Русский")
@@ -556,12 +638,41 @@ func _build_ui() -> void:
 	language_option.item_selected.connect(_on_language_selected)
 	language_row.add_child(language_option)
 	settings_box.add_child(language_row)
-	settings_box.add_child(_make_label(_tr("Display"), 16, Color(0.90, 0.93, 0.82)))
+	settings_box.add_child(_make_label(_tr("Display"), 17, Color(0.86, 0.92, 0.82)))
+	var resolution_row := HBoxContainer.new()
+	resolution_row.add_child(_make_label(_tr("Window size"), 14, Color(0.78, 0.86, 0.80)))
+	resolution_option = OptionButton.new()
+	resolution_option.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	for resolution in WINDOW_RESOLUTIONS:
+		resolution_option.add_item("%d × %d" % [resolution.x, resolution.y])
+	resolution_option.select(_current_resolution_index())
+	resolution_option.item_selected.connect(_on_resolution_selected)
+	resolution_row.add_child(resolution_option)
+	settings_box.add_child(resolution_row)
+	resolution_option.disabled = bool(settings.get("fullscreen", false))
 	fullscreen_option = CheckButton.new()
 	fullscreen_option.text = _tr("Fullscreen")
 	fullscreen_option.button_pressed = bool(settings.get("fullscreen", false))
 	fullscreen_option.toggled.connect(_on_fullscreen_toggled)
 	settings_box.add_child(fullscreen_option)
+	vsync_option = CheckButton.new()
+	vsync_option.text = _tr("Vertical sync")
+	vsync_option.button_pressed = bool(settings.get("vsync", true))
+	vsync_option.toggled.connect(_on_vsync_toggled)
+	settings_box.add_child(vsync_option)
+	settings_box.add_child(_make_label(_tr("Interface"), 17, Color(0.86, 0.92, 0.82)))
+	var scale_row := HBoxContainer.new()
+	scale_row.add_child(_make_label(_tr("Interface scale"), 14, Color(0.78, 0.86, 0.80)))
+	ui_scale_option = OptionButton.new()
+	ui_scale_option.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ui_scale_option.add_item(_tr("Small"))
+	ui_scale_option.add_item(_tr("Normal"))
+	ui_scale_option.add_item(_tr("Large"))
+	ui_scale_option.select(_current_ui_scale_index())
+	ui_scale_option.item_selected.connect(_on_ui_scale_selected)
+	scale_row.add_child(ui_scale_option)
+	settings_box.add_child(scale_row)
+	settings_box.add_child(_make_label(_tr("Audio"), 17, Color(0.86, 0.92, 0.82)))
 	var volume_row := HBoxContainer.new()
 	volume_row.add_child(_make_label(_tr("Master volume"), 14, Color(0.78, 0.86, 0.80)))
 	volume_slider = HSlider.new()
@@ -573,42 +684,58 @@ func _build_ui() -> void:
 	volume_slider.value_changed.connect(_on_volume_changed)
 	volume_row.add_child(volume_slider)
 	settings_box.add_child(volume_row)
-	var help := _make_label(_tr("Move: WASD / Arrows    •    E: interact    •    J: journal    •    I: pack    •    Esc: settings"), 12, Color(0.61, 0.72, 0.66))
+	var help := _make_label(_tr("Move: WASD / Arrows    •    E: interact    •    J: journal    •    I: pack    •    K: atlas    •    Esc: settings"), 12, Color(0.61, 0.72, 0.66))
 	help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	settings_box.add_child(help)
-	settings_box.add_child(_make_button(_tr("Close"), _close_settings))
-
-	title_panel = _make_panel()
-	title_panel.anchor_left = 0.5
-	title_panel.anchor_top = 0.5
-	title_panel.anchor_right = 0.5
-	title_panel.anchor_bottom = 0.5
-	title_panel.offset_left = -350
-	title_panel.offset_top = -245
-	title_panel.offset_right = 350
-	title_panel.offset_bottom = 245
+	settings_box.add_child(_make_button(_tr("Close"), _close_settings))	title_panel = _make_panel()
+	title_panel.anchor_left = 0.045
+	title_panel.anchor_top = 0.075
+	title_panel.anchor_right = 0.515
+	title_panel.anchor_bottom = 0.925
 	title_panel.z_index = 50
 	root.add_child(title_panel)
 	var title_box := VBoxContainer.new()
 	title_box.alignment = BoxContainer.ALIGNMENT_CENTER
-	title_box.add_theme_constant_override("separation", 18)
+	title_box.add_theme_constant_override("separation", 16)
 	title_panel.add_child(title_box)
-	var logo := _make_label("OPENMON", 42, Color(0.83, 0.95, 0.84))
+	var eyebrow := _make_label(_tr("AN ORIGINAL CREATURE ADVENTURE"), 12, Color(0.58, 0.82, 0.68))
+	eyebrow.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title_box.add_child(eyebrow)
+	var logo := _make_label("OPENMON", 62, Color(0.91, 0.97, 0.87))
 	logo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title_box.add_child(logo)
-	var subtitle := _make_label(_tr("The old song is fading..."), 20, Color(0.86, 0.76, 0.48))
+	var subtitle := _make_label(_tr("THE RESONANCE"), 17, Color(0.88, 0.75, 0.43))
 	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title_box.add_child(subtitle)
-	var intro := _make_label(_tr("Explore the wilds, befriend its creatures and restore the three resonance beacons."), 14, Color(0.78, 0.86, 0.80))
-	intro.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var intro := _make_label(_tr("The old song is fading..."), 22, Color(0.91, 0.92, 0.82))
 	intro.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title_box.add_child(intro)
+	var description := _make_label(_tr("Explore the wilds, befriend its creatures and restore the three resonance beacons."), 15, Color(0.72, 0.82, 0.75))
+	description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	description.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	description.custom_minimum_size = Vector2(440, 58)
+	title_box.add_child(description)
+	var divider := ColorRect.new()
+	divider.custom_minimum_size = Vector2(180, 2)
+	divider.color = Color(0.49, 0.70, 0.52, 0.72)
+	divider.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	title_box.add_child(divider)
+	var details := _make_label(_tr("12 SPECIES  •  5 ELEMENTS  •  A WORLD TO DISCOVER"), 12, Color(0.60, 0.72, 0.64))
+	details.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title_box.add_child(details)
 	var begin_text: String = _tr("CONTINUE JOURNEY") if has_existing_save else _tr("BEGIN ADVENTURE")
-	title_box.add_child(_make_button(begin_text, _resume_game))
-	title_box.add_child(_make_button(_tr("Settings"), _open_settings))
-	title_box.add_child(_make_button(_tr("Quit"), _quit_game))
-
-	starter_panel = _make_panel()
+	var begin_button := _make_button(begin_text, _resume_game)
+	begin_button.custom_minimum_size = Vector2(340, 50)
+	title_box.add_child(begin_button)
+	var settings_button := _make_button(_tr("Settings"), _open_settings)
+	settings_button.custom_minimum_size = Vector2(340, 46)
+	title_box.add_child(settings_button)
+	var quit_button := _make_button(_tr("Quit"), _quit_game)
+	quit_button.custom_minimum_size = Vector2(340, 46)
+	title_box.add_child(quit_button)
+	var version_label := _make_label(_tr("VERSION 0.5.0  •  THE AWAKENING"), 10, Color(0.49, 0.63, 0.55))
+	version_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title_box.add_child(version_label)	starter_panel = _make_panel()
 	starter_panel.anchor_left = 0.5
 	starter_panel.anchor_top = 0.5
 	starter_panel.anchor_right = 0.5
@@ -654,19 +781,23 @@ func _build_ui() -> void:
 		starter_card.add_child(choose_button)
 		starter_row.add_child(starter_card)
 	starter_box.add_child(_make_button(_tr("Back"), _show_title_screen))
+	call_deferred("_apply_ui_scale")
 
 
 func _make_panel() -> PanelContainer:
 	var panel := PanelContainer.new()
 	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.035, 0.075, 0.065, 0.94)
-	style.border_color = Color(0.28, 0.49, 0.39, 0.9)
+	style.bg_color = Color(0.025, 0.075, 0.064, 0.91)
+	style.border_color = Color(0.35, 0.58, 0.43, 0.76)
 	style.set_border_width_all(1)
-	style.set_corner_radius_all(10)
-	style.content_margin_left = 12.0
-	style.content_margin_top = 9.0
-	style.content_margin_right = 12.0
-	style.content_margin_bottom = 9.0
+	style.set_corner_radius_all(18)
+	style.shadow_color = Color(0.0, 0.018, 0.012, 0.52)
+	style.shadow_size = 22
+	style.shadow_offset = Vector2(0, 8)
+	style.content_margin_left = 24.0
+	style.content_margin_top = 22.0
+	style.content_margin_right = 24.0
+	style.content_margin_bottom = 22.0
 	panel.add_theme_stylebox_override("panel", style)
 	return panel
 
@@ -676,14 +807,43 @@ func _make_label(value: String, font_size: int, color: Color) -> Label:
 	label.text = value
 	label.add_theme_font_size_override("font_size", font_size)
 	label.add_theme_color_override("font_color", color)
+	label.add_theme_color_override("font_shadow_color", Color(0.0, 0.02, 0.015, 0.45))
+	label.add_theme_constant_override("shadow_offset_x", 0)
+	label.add_theme_constant_override("shadow_offset_y", 1)
 	return label
 
 
 func _make_button(value: String, callback: Callable) -> Button:
 	var button := Button.new()
 	button.text = value
-	button.custom_minimum_size = Vector2(92, 32)
-	button.add_theme_font_size_override("font_size", 12)
+	button.custom_minimum_size = Vector2(92, 38)
+	button.add_theme_font_size_override("font_size", 14)
+	button.add_theme_color_override("font_color", Color(0.88, 0.94, 0.86))
+	button.add_theme_color_override("font_hover_color", Color(0.98, 0.90, 0.67))
+	button.add_theme_color_override("font_pressed_color", Color(0.98, 0.96, 0.88))
+	var normal := StyleBoxFlat.new()
+	normal.bg_color = Color(0.075, 0.17, 0.135, 0.96)
+	normal.border_color = Color(0.27, 0.47, 0.35, 0.96)
+	normal.set_border_width_all(1)
+	normal.set_corner_radius_all(11)
+	normal.content_margin_left = 16
+	normal.content_margin_right = 16
+	normal.content_margin_top = 9
+	normal.content_margin_bottom = 9
+	var hover := normal.duplicate() as StyleBoxFlat
+	hover.bg_color = Color(0.12, 0.25, 0.18, 1.0)
+	hover.border_color = Color(0.56, 0.75, 0.49, 1.0)
+	var pressed := normal.duplicate() as StyleBoxFlat
+	pressed.bg_color = Color(0.16, 0.28, 0.19, 1.0)
+	pressed.border_color = Color(0.82, 0.70, 0.42, 1.0)
+	var disabled := normal.duplicate() as StyleBoxFlat
+	disabled.bg_color = Color(0.055, 0.09, 0.075, 0.75)
+	disabled.border_color = Color(0.18, 0.25, 0.20, 0.65)
+	button.add_theme_stylebox_override("normal", normal)
+	button.add_theme_stylebox_override("hover", hover)
+	button.add_theme_stylebox_override("pressed", pressed)
+	button.add_theme_stylebox_override("disabled", disabled)
+	button.add_theme_stylebox_override("focus", hover)
 	button.pressed.connect(callback)
 	return button
 
@@ -1374,6 +1534,44 @@ func _interact_echo_beacon(beacon_id: String) -> void:
 func _apply_display_settings() -> void:
 	var fullscreen: bool = bool(settings.get("fullscreen", false))
 	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if fullscreen else DisplayServer.WINDOW_MODE_WINDOWED)
+	if not fullscreen:
+		var width: int = clampi(int(settings.get("window_width", 1280)), 1280, 1920)
+		var height: int = clampi(int(settings.get("window_height", 720)), 720, 1080)
+		var window_size := Vector2i(width, height)
+		DisplayServer.window_set_size(window_size)
+		var screen_size: Vector2i = DisplayServer.screen_get_size(DisplayServer.window_get_current_screen())
+		DisplayServer.window_set_position(Vector2i(maxi(0, (screen_size.x - width) / 2), maxi(0, (screen_size.y - height) / 2)))
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if bool(settings.get("vsync", true)) else DisplayServer.VSYNC_DISABLED)
+
+
+func _apply_ui_scale() -> void:
+	if ui_root == null:
+		return
+	var scale_value: float = clampf(float(settings.get("ui_scale", 1.0)), 0.85, 1.15)
+	for child in ui_root.get_children():
+		if child == menu_backdrop or not (child is Control):
+			continue
+		var control := child as Control
+		control.pivot_offset = control.size * 0.5
+		control.scale = Vector2.ONE * scale_value
+
+
+func _current_resolution_index() -> int:
+	var width: int = int(settings.get("window_width", 1280))
+	var height: int = int(settings.get("window_height", 720))
+	for index in range(WINDOW_RESOLUTIONS.size()):
+		if WINDOW_RESOLUTIONS[index] == Vector2i(width, height):
+			return index
+	return 0
+
+
+func _current_ui_scale_index() -> int:
+	var scale_value: float = float(settings.get("ui_scale", 1.0))
+	if scale_value < 0.95:
+		return 0
+	if scale_value > 1.05:
+		return 2
+	return 1
 
 
 func _apply_audio_settings() -> void:
@@ -1401,7 +1599,32 @@ func _on_language_selected(index: int) -> void:
 
 func _on_fullscreen_toggled(enabled: bool) -> void:
 	settings["fullscreen"] = enabled
+	if is_instance_valid(resolution_option):
+		resolution_option.disabled = enabled
 	_apply_display_settings()
+	_persist_settings()
+
+
+func _on_resolution_selected(index: int) -> void:
+	if index < 0 or index >= WINDOW_RESOLUTIONS.size():
+		return
+	var resolution: Vector2i = WINDOW_RESOLUTIONS[index]
+	settings["window_width"] = resolution.x
+	settings["window_height"] = resolution.y
+	_apply_display_settings()
+	_persist_settings()
+
+
+func _on_vsync_toggled(enabled: bool) -> void:
+	settings["vsync"] = enabled
+	_apply_display_settings()
+	_persist_settings()
+
+
+func _on_ui_scale_selected(index: int) -> void:
+	var values: Array[float] = [0.90, 1.0, 1.10]
+	settings["ui_scale"] = values[clampi(index, 0, values.size() - 1)]
+	_apply_ui_scale()
 	_persist_settings()
 
 
@@ -1426,12 +1649,22 @@ func _close_settings() -> void:
 			player.set_physics_process(true)
 
 
+func _set_game_hud_visible(visible: bool) -> void:
+	for panel in hud_panels:
+		if is_instance_valid(panel):
+			panel.visible = visible
+
+
 func _show_title_screen() -> void:
 	if starter_panel != null:
 		starter_panel.visible = false
 	if title_panel != null:
 		title_panel.visible = true
-		player.set_physics_process(false)
+	if menu_backdrop != null:
+		menu_backdrop.visible = true
+		menu_backdrop.set_process(true)
+	_set_game_hud_visible(false)
+	player.set_physics_process(false)
 
 
 func _resume_game() -> void:
@@ -1440,6 +1673,10 @@ func _resume_game() -> void:
 	if not has_existing_save:
 		_show_starter_selection()
 		return
+	if menu_backdrop != null:
+		menu_backdrop.visible = false
+		menu_backdrop.set_process(false)
+	_set_game_hud_visible(true)
 	player.set_physics_process(true)
 	var display_player_name: String = "Следопыт" if LocalizationScript.language == "ru" and player_name == "Ranger" else player_name
 	status_message = _tr("Welcome back, %s. Your progress was restored.") % display_player_name
@@ -1449,6 +1686,9 @@ func _resume_game() -> void:
 func _show_starter_selection() -> void:
 	if starter_panel == null:
 		return
+	if menu_backdrop != null:
+		menu_backdrop.visible = true
+		menu_backdrop.set_process(true)
 	starter_panel.visible = true
 	player.set_physics_process(false)
 
@@ -1468,6 +1708,10 @@ func _choose_starter(species_id: String) -> void:
 		return
 	has_existing_save = true
 	starter_panel.visible = false
+	if menu_backdrop != null:
+		menu_backdrop.visible = false
+		menu_backdrop.set_process(false)
+	_set_game_hud_visible(true)
 	player.set_physics_process(true)
 	status_message = _tr("Welcome to Grove Edge. Find Nara at the field station to begin your first task.")
 	_save_game()

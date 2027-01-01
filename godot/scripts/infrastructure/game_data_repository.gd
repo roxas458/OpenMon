@@ -78,7 +78,7 @@ func load_all() -> Dictionary:
 		var quest: Dictionary = quests[quest_id]
 		var objective_type: String = str(quest.get("objective_type", ""))
 		var objective_target: int = int(quest.get("objective_target", 0))
-		if not ["capture", "win", "encounter", "evolve"].has(objective_type) or objective_target < 1:
+		if not ["capture", "win", "encounter", "evolve", "visit_region"].has(objective_type) or objective_target < 1:
 			errors.append("%s has an invalid objective." % quest_id)
 		var prerequisite: String = str(quest.get("prerequisite_id", ""))
 		if not prerequisite.is_empty() and not quests.has(prerequisite):

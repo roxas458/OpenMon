@@ -134,8 +134,13 @@ const RU: Dictionary = {
 	"Normal": "Обычный",
 	"Large": "Большой",
 	"Audio": "Звук",
-	"VERSION 0.5.0  •  THE AWAKENING": "ВЕРСИЯ 0.5.0  •  ПРОБУЖДЕНИЕ"
-
+	"VERSION 0.6.0  •  MOONFEN": "ВЕРСИЯ 0.6.0  •  ЛУННАЯ ТОПЬ",
+	"16 SPECIES  •  5 ELEMENTS  •  A WORLD TO DISCOVER": "16 ВИДОВ  •  5 СТИХИЙ  •  МИР ДЛЯ ОТКРЫТИЙ",
+	"Moonfen Marsh": "Лунная топь",
+	"Press E to rest with Yara": "Нажми E, чтобы отдохнуть у Яры",
+	"Yara can restore your whole team for 25 credits. You do not have enough yet.": "Яра может восстановить всю команду за 25 кредитов. Пока средств не хватает.",
+	"Yara restored every companion for 25 credits. The marsh feels less dangerous already.": "Яра восстановила всю команду за 25 кредитов. Теперь топь уже не кажется такой опасной.",
+	"The Moonfen causeway opens after the three beacons sing and Nara records your companion's awakening.": "Путь в Лунную топь откроется, когда запоют три маяка и Нара запишет пробуждение твоего спутника."
 }
 
 
@@ -168,7 +173,18 @@ const CONTENT_RU: Dictionary = {
 	"move.canopy_crash": {"name": "Обвал кроны"},
 	"move.quake_bloom": {"name": "Каменный всплеск"},
 	"move.sky_lance": {"name": "Небесное копьё"},
-	"quest.new_form": {"name": "Новый облик", "description": "Стань свидетелем пробуждения спутника и расскажи Наре о его новой форме."}
+	"quest.new_form": {"name": "Новый облик", "description": "Стань свидетелем пробуждения спутника и расскажи Наре о его новой форме."},
+	"creature.bogbud": {"name": "Топтюша", "description": "Любопытный обитатель тихих болот, собирающий лунную росу на широких листьях."},
+	"creature.gloamroot": {"name": "Сумеречник", "description": "Древнее болотное создание, чьи светящиеся корни ведут путников сквозь туман."},
+	"creature.lanternay": {"name": "Фонарикрыл", "description": "Лёгкое крылатое существо, которое приманивает друзей тёплым светом."},
+	"creature.mirehorn": {"name": "Трясорог", "description": "Крепкий страж топей с каменными рогами и водяной бронёй."},
+	"move.mire_surge": {"name": "Болотный вал"},
+	"move.willow_whip": {"name": "Удар ивы"},
+	"move.lantern_dart": {"name": "Фонарный заряд"},
+	"move.bog_breaker": {"name": "Топяной таран"},
+	"quest.moonfen_mapping": {"name": "Карта туманных троп", "description": "Открой путь в Лунную топь и отметь её на карте."},
+	"quest.moonfen_survey": {"name": "Огни под водой", "description": "Встреть шесть существ Лунной топи и изучи их повадки."},
+	"quest.moonfen_resonance": {"name": "Свет в корнях", "description": "Помоги болотному спутнику пробудить его древнюю форму."}
 }
 
 

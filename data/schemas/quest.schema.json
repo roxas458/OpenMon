@@ -34,7 +34,8 @@
         "capture",
         "win",
         "encounter",
-        "evolve"
+        "evolve",
+        "visit_region"
       ]
     },
     "objective_target": {

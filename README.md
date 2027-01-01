@@ -44,6 +44,7 @@ OpenMon/
 ├── .github/
 │   └── workflows/build.yml # Manual desktop build on GitHub Actions
 ├── docs/
+│   ├── OPENMON_0.6.0.md
 │   ├── OPENMON_0.5.0.md
 │   ├── ARCHITECTURE.md
 │   ├── GAME_DESIGN.md
@@ -64,9 +65,9 @@ OpenMon/
 
 ## Current status
 
-**Phase:** 0.5.0 The Living World / local pre-alpha.
+**Phase:** 0.6.0 Moonfen / local pre-alpha.
 
-The 0.5.0 visual update adds an illustrated animated title screen, bundled Nunito Sans font with Cyrillic support, a reusable interface theme, refined panels and buttons, richer hand-drawn world scenery, and expanded saved settings for resolution, fullscreen, VSync, interface scale, language and master volume. It keeps the 0.4.0 starter choice, evolution, Creature Atlas and existing save data. The game remains a local single-player pre-alpha; online co-op, shared battles and trading are not implemented. See [docs/OPENMON_0.5.0.md](docs/OPENMON_0.5.0.md).
+The 0.6.0 content update opens Moonfen Marsh after the three resonance beacons are restored and Nara records the first companion evolution. The new region adds four original species, a new Bogbud evolution, four moves, a three-step field assignment and Yara’s paid team-rest station. Existing version-3 saves remain compatible. The game is still local single-player; online co-op, shared battles and trading are not implemented. See [docs/OPENMON_0.6.0.md](docs/OPENMON_0.6.0.md).
 
 ## Getting started
 
@@ -82,6 +83,7 @@ godot --headless --path godot --script res://tests/test_openmon_020.gd
 godot --headless --path godot --script res://tests/test_openmon_030.gd
 godot --headless --path godot --script res://tests/test_openmon_040.gd
 godot --headless --path godot --script res://tests/test_openmon_050.gd
+godot --headless --path godot --script res://tests/test_openmon_060.gd
 godot --headless --path godot --script res://tests/test_battle_rules.gd
 ```
 

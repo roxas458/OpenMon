@@ -96,3 +96,8 @@ The first vertical slice should implement only the minimum necessary modules. Do
 ## Creature growth
 
 `CreatureInstance` owns deterministic instance creation, experience, level-up move learning and evolution data transfer. `EvolutionService` checks the species definition's evolution target and level requirement, then delegates the actual transformation to the instance domain module. The UI supplies the species catalog but does not calculate evolved stats. Creature species, moves and evolution links remain portable JSON under `/data` and are mirrored byte-for-byte under `/godot/data`.
+
+
+## Regional access and world routing — 0.6.0
+
+RegionAccessService owns the pure rules for mapping a world coordinate to a named region, deciding whether Moonfen is accessible, and selecting the encounter table for that region. Access requires all three beacon discoveries plus completion of quest.new_form. The Godot adapter enforces the returned boundary and renders the world; the domain service itself has no scene-tree or rendering dependency.

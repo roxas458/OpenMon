@@ -68,8 +68,12 @@ def validate() -> None:
     items = content["items"]
     quests = content["quests"]
 
-    if len(creatures) < 12:
-        raise ValidationError("Expected at least twelve original creature definitions for the 0.4.0 awakening update")
+    if len(creatures) < 16:
+        raise ValidationError("Expected at least sixteen original creature definitions for the 0.6.0 Moonfen update")
+    if len(moves) < 15:
+        raise ValidationError("Expected at least fifteen original move definitions for the 0.6.0 Moonfen update")
+    if len(encounters) < 3:
+        raise ValidationError("Expected three regional encounter tables for the 0.6.0 Moonfen update")
     if len(moves) < 8:
         raise ValidationError("Expected at least eight move definitions")
     if len(items) < 2 or len(quests) < 3:
@@ -129,7 +133,7 @@ def validate() -> None:
             raise ValidationError(f"{item_id}: unsupported effect {effect}")
 
     for quest_id, quest in quests.items():
-        if quest.get("objective_type") not in ("capture", "win", "encounter", "evolve"):
+        if quest.get("objective_type") not in ("capture", "win", "encounter", "evolve", "visit_region"):
             raise ValidationError(f"{quest_id}: unsupported objective type")
         if int(quest.get("objective_target", 0)) < 1:
             raise ValidationError(f"{quest_id}: objective_target must be positive")

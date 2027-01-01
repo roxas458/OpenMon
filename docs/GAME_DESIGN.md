@@ -78,3 +78,12 @@ New profiles choose one of three starter candidates (Mossbit, Pebblit or Breezle
 ## Visual identity and options — 0.5.0 The Living World
 
 The visual direction is a warm, painterly woodland with deep green shadows, teal water, golden path highlights and soft resonance light. The title menu uses an illustrated forest silhouette and an original grove spirit motif; the exploration map adds layered foliage, water, a footbridge, the field station and beacon landmarks. Nunito Sans is bundled and used as the game's shared UI font, including Cyrillic glyphs. Display options include window resolution, fullscreen, vertical sync and interface scale; language and master volume remain saved settings. The current environment art is still vector/procedural drawing rather than a finished hand-painted tile set, and character sprite/animation, audio and online co-op remain future work.
+
+
+## Moonfen expansion — 0.6.0
+
+Moonfen Marsh is a third connected region beyond Fernwood Trail. Its causeway remains sealed until the player has restored all three resonance beacons and completed Nara's first evolution assignment. This makes the marsh a story-earned exploration space rather than an early-game shortcut.
+
+The region introduces Bogbud, Lanternay and Mirehorn, with Bogbud able to awaken into Gloamroot at level 10. Four new moves expand Tide, Grove, Ember and Stone tactics. Nara's follow-up chain asks the player to map the marsh, record local encounters and help a Bogbud reach its evolved form. Yara's refuge offers a full-team rest for 25 credits. This is a paid convenience, not a progression requirement.
+
+All content remains data-driven. Region thresholds and encounter-table selection live in a small domain service, while the Godot client owns movement, map illustration and interaction presentation. Existing version-3 saves remain valid; players can reach the new area without a save migration.

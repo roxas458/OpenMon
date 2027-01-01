@@ -105,3 +105,17 @@ No automatic GitHub Actions build workflow is planned. Validation and builds are
 - [ ] Replace the remaining procedural character/creature placeholders with a complete original sprite set and animation system.
 - [ ] Add original soundtrack, ambient audio, battle sound effects and accessibility/controller remapping.
 - [ ] Implement online lobby and synchronized player presence before cooperative battles.
+
+
+## 0.6.0 — Moonfen
+
+- [x] Extend the connected overworld with Moonfen Marsh, its own scenery, pools, reeds, boardwalk and refuge.
+- [x] Gate the new region behind the three restored beacons and completion of the first evolution assignment.
+- [x] Add an engine-independent region access and encounter-table service.
+- [x] Add four original species, including Bogbud's Gloamroot evolution, and four new moves.
+- [x] Add a three-step Moonfen quest chain using a new visit-region objective.
+- [x] Add Yara's paid team-rest station and contextual interaction hint.
+- [x] Preserve version-3 saves and add headless coverage for region access, encounter content and quest progression.
+- [ ] Replace procedural character and creature art with finished sprite sheets and animation sets.
+- [ ] Add original music, ambient audio, battle effects, controller remapping and accessibility options.
+- [ ] Implement online lobby and host-authoritative shared exploration before co-op battles.

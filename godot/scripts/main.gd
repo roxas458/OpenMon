@@ -1,6 +1,6 @@
 extends Node2D
 
-const WORLD_WIDTH: float = 3800.0
+const WORLD_WIDTH: float = 5200.0
 const WORLD_HEIGHT: float = 1500.0
 const ENCOUNTER_DISTANCE: float = 115.0
 const ENCOUNTER_CHANCE: float = 0.14
@@ -18,6 +18,7 @@ const LocalizationScript = preload("res://scripts/ui/localization.gd")
 const SettingsServiceScript = preload("res://scripts/infrastructure/settings_service.gd")
 const EchoBeaconServiceScript = preload("res://scripts/domain/progression/echo_beacon_service.gd")
 const EvolutionServiceScript = preload("res://scripts/domain/creatures/evolution_service.gd")
+const RegionAccessServiceScript = preload("res://scripts/domain/world/region_access_service.gd")
 const MenuBackdropScript = preload("res://scripts/ui/menu_backdrop.gd")
 const OpenMonTheme = preload("res://ui/openmon_theme.tres")
 const OpenMonFont = preload("res://fonts/NunitoSans[YTLC,opsz,wdth,wght].ttf")
@@ -57,6 +58,7 @@ var player_name: String = "Ranger"
 var current_location: String = "Grove Edge"
 var distance_since_encounter: float = 0.0
 var _autosave_elapsed: float = 0.0
+var _moonfen_gate_hint_shown: bool = false
 var last_player_position: Vector2 = Vector2.ZERO
 var status_message: String = "Explore the grass. Wild creatures may appear as you walk."
 
@@ -194,11 +196,24 @@ func _process(delta: float) -> void:
 		_save_game()
 
 	var current_position: Vector2 = player.position
-	var next_location: String = "Fernwood Trail" if current_position.x >= 2300.0 else "Grove Edge"
+	var moonfen_unlocked: bool = RegionAccessServiceScript.is_moonfen_unlocked(echo_beacon_service.discovered_ids.size(), quest_service.completed_ids.has("quest.new_form"))
+	if current_position.x >= RegionAccessServiceScript.MOONFEN_START_X and not moonfen_unlocked:
+		player.position.x = RegionAccessServiceScript.MOONFEN_START_X - 18.0
+		player.velocity.x = 0.0
+		current_position = player.position
+		if not _moonfen_gate_hint_shown:
+			status_message = _tr("The Moonfen causeway opens after the three beacons sing and Nara records your companion's awakening.")
+			_refresh_hud()
+			_moonfen_gate_hint_shown = true
+	elif current_position.x < RegionAccessServiceScript.MOONFEN_START_X - 80.0:
+		_moonfen_gate_hint_shown = false
+	var next_location: String = RegionAccessServiceScript.location_for_x(current_position.x, echo_beacon_service.discovered_ids.size(), quest_service.completed_ids.has("quest.new_form"))
 	if current_location != next_location:
 		current_location = next_location
 		status_message = _tr("You arrived at %s.") % _location_name(current_location)
 		_refresh_hud()
+		if current_location == "Moonfen Marsh":
+			_record_quest_event("visit_region")
 	distance_since_encounter += current_position.distance_to(last_player_position)
 	last_player_position = current_position
 
@@ -874,7 +889,7 @@ func _refresh_hud() -> void:
 func _start_random_encounter() -> void:
 	if battle_session != null:
 		return
-	var table_id: String = "encounter.fernwood_trail" if current_location == "Fernwood Trail" else "encounter.grove_edge"
+	var table_id: String = RegionAccessServiceScript.encounter_table_id(current_location)
 	var table: Dictionary = repository.get_encounter_table(table_id)
 	var encounter: Dictionary = encounter_service.roll_encounter(table)
 	if encounter.is_empty():

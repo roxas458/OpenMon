@@ -2,7 +2,7 @@ extends CharacterBody2D
 
 @export var move_speed: float = 210.0
 
-const WORLD_WIDTH: float = 3800.0
+const WORLD_WIDTH: float = 5200.0
 const WORLD_HEIGHT: float = 1500.0
 const PLAYER_RADIUS: float = 14.0
 

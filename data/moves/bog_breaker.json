@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "id": "move.bog_breaker",
+  "name": "Bog Breaker",
+  "description": "A low, heavy charge that cracks the ground beneath the target.",
+  "element": "stone",
+  "category": "physical",
+  "power": 72,
+  "accuracy": 85,
+  "uses": 10,
+  "priority": 0,
+  "tags": [
+    "melee",
+    "marsh"
+  ]
+}

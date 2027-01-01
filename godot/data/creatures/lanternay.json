@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "id": "creature.lanternay",
+  "name": "Lanternay",
+  "description": "A swift winged creature that draws companions with a warm floating light.",
+  "elements": [
+    "wind",
+    "ember"
+  ],
+  "base_stats": {
+    "health": 42,
+    "power": 48,
+    "guard": 40,
+    "focus": 67,
+    "resistance": 55,
+    "agility": 73
+  },
+  "learnset": [
+    {
+      "move_id": "move.gust_nudge",
+      "unlock_level": 1
+    },
+    {
+      "move_id": "move.ember_arc",
+      "unlock_level": 1
+    },
+    {
+      "move_id": "move.lantern_dart",
+      "unlock_level": 6
+    }
+  ],
+  "height_m": 0.4,
+  "weight_kg": 7.5,
+  "tags": [
+    "moonfen",
+    "wind",
+    "ember",
+    "glider"
+  ]
+}

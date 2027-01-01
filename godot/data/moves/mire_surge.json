@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "id": "move.mire_surge",
+  "name": "Mire Surge",
+  "description": "A focused surge of dark water that rolls over the target.",
+  "element": "tide",
+  "category": "focus",
+  "power": 60,
+  "accuracy": 95,
+  "uses": 14,
+  "priority": 0,
+  "tags": [
+    "ranged",
+    "marsh"
+  ]
+}

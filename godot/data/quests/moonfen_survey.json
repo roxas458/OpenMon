@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "id": "quest.moonfen_survey",
+  "name": "Lights Beneath the Water",
+  "description": "Record six wild creature encounters in Moonfen Marsh and study their behaviour.",
+  "objective_type": "encounter",
+  "objective_target": 6,
+  "prerequisite_id": "quest.moonfen_mapping",
+  "rewards": {
+    "credits": 220,
+    "items": {
+      "item.field_tonic": 2,
+      "item.bond_seed": 2
+    }
+  }
+}

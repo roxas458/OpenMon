@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "id": "move.lantern_dart",
+  "name": "Lantern Dart",
+  "description": "A bright ember-light darts into the target from an unexpected angle.",
+  "element": "ember",
+  "category": "focus",
+  "power": 65,
+  "accuracy": 90,
+  "uses": 12,
+  "priority": 0,
+  "tags": [
+    "ranged",
+    "light"
+  ]
+}

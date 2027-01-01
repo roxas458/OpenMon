@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "id": "quest.moonfen_resonance",
+  "name": "A Light in the Roots",
+  "description": "Help a Bogbud awaken its ancient evolved form and restore a lost marsh echo.",
+  "objective_type": "evolve",
+  "objective_target": 1,
+  "prerequisite_id": "quest.moonfen_survey",
+  "rewards": {
+    "credits": 300,
+    "items": {
+      "item.field_tonic": 3,
+      "item.bond_seed": 3
+    }
+  }
+}

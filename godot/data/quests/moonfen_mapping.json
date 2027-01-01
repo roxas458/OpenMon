@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "id": "quest.moonfen_mapping",
+  "name": "The Moonfen Map",
+  "description": "Open the causeway into Moonfen Marsh and mark the new region on the field map.",
+  "objective_type": "visit_region",
+  "objective_target": 1,
+  "prerequisite_id": "quest.new_form",
+  "rewards": {
+    "credits": 160,
+    "items": {
+      "item.field_tonic": 2
+    }
+  }
+}

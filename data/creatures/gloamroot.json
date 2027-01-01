@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "id": "creature.gloamroot",
+  "name": "Gloamroot",
+  "description": "An ancient marsh creature whose glowing roots guide travellers through the fog.",
+  "elements": [
+    "tide",
+    "grove"
+  ],
+  "base_stats": {
+    "health": 70,
+    "power": 68,
+    "guard": 72,
+    "focus": 74,
+    "resistance": 78,
+    "agility": 48
+  },
+  "learnset": [
+    {
+      "move_id": "move.river_ring",
+      "unlock_level": 1
+    },
+    {
+      "move_id": "move.mire_surge",
+      "unlock_level": 5
+    },
+    {
+      "move_id": "move.willow_whip",
+      "unlock_level": 10
+    }
+  ],
+  "height_m": 0.4,
+  "weight_kg": 7.5,
+  "tags": [
+    "moonfen",
+    "tide",
+    "grove",
+    "evolved_form"
+  ]
+}

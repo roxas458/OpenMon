@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "id": "move.willow_whip",
+  "name": "Willow Whip",
+  "description": "A flexible willow branch snaps forward with a sharp green pulse.",
+  "element": "grove",
+  "category": "physical",
+  "power": 58,
+  "accuracy": 95,
+  "uses": 16,
+  "priority": 0,
+  "tags": [
+    "melee",
+    "marsh"
+  ]
+}

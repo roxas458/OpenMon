@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "id": "creature.mirehorn",
+  "name": "Mirehorn",
+  "description": "A sturdy guardian of the marsh with stone horns and a coat of river-silt armour.",
+  "elements": [
+    "stone",
+    "tide"
+  ],
+  "base_stats": {
+    "health": 68,
+    "power": 70,
+    "guard": 75,
+    "focus": 40,
+    "resistance": 68,
+    "agility": 28
+  },
+  "learnset": [
+    {
+      "move_id": "move.stone_roll",
+      "unlock_level": 1
+    },
+    {
+      "move_id": "move.pebble_pop",
+      "unlock_level": 1
+    },
+    {
+      "move_id": "move.bog_breaker",
+      "unlock_level": 7
+    }
+  ],
+  "height_m": 0.4,
+  "weight_kg": 7.5,
+  "tags": [
+    "moonfen",
+    "stone",
+    "tide",
+    "guardian"
+  ]
+}

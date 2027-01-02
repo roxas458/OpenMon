@@ -38,7 +38,7 @@ const BOND_SEED_ID: String = "item.bond_seed"
 const FIELD_TONIC_COST: int = 20
 const BOND_SEED_COST: int = 25
 
-@onready var player: CharacterBody2D = $Player
+@onready var player: CharacterBody3D = $Player
 
 var world_builder
 var repository

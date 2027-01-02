@@ -15,6 +15,9 @@ const BEACONS := [
 
 var _beacon_nodes: Dictionary = {}
 var _encounter_root: Node3D
+var _companion_root: Node3D
+var _companion_instance_id: String = ""
+var _companion_phase: float = 0.0
 var _materials: Dictionary = {}
 
 
@@ -43,6 +46,55 @@ func set_discovered_beacons(discovered_ids: Array) -> void:
 			mat.emission = mat.albedo_color
 		var light_node: OmniLight3D = glow.get_meta("beacon_light")
 		light_node.light_color = Color("#f2cc83") if discovered else Color("#9de8d0")
+
+
+func set_companion(creature: Dictionary) -> void:
+	var instance_id: String = str(creature.get("instance_id", ""))
+	if instance_id.is_empty():
+		if is_instance_valid(_companion_root):
+			_companion_root.queue_free()
+		_companion_root = null
+		_companion_instance_id = ""
+		return
+	if instance_id == _companion_instance_id and is_instance_valid(_companion_root):
+		return
+	if is_instance_valid(_companion_root):
+		_companion_root.queue_free()
+	_companion_root = Node3D.new()
+	_companion_root.name = "FollowingCompanion"
+	add_child(_companion_root)
+	_companion_instance_id = instance_id
+	var elements: Array = creature.get("elements", [])
+	var element: String = str(elements[0]) if not elements.is_empty() else "grove"
+	var base := _element_color(element)
+	var body := _material(base)
+	var shade := _material(base.darkened(0.30))
+	var glow := _material(base.lightened(0.42), 0.48, 0.0, true)
+	_add_sphere(_companion_root, 0.34, shade, Vector3(0.0, 0.42, 0.0), Vector3(1.0, 0.78, 1.15))
+	_add_sphere(_companion_root, 0.30, body, Vector3(0.0, 0.48, 0.03), Vector3(1.0, 0.78, 1.05))
+	_add_sphere(_companion_root, 0.22, body, Vector3(0.0, 0.77, 0.20))
+	_add_sphere(_companion_root, 0.065, _material(Color("#f7f3df")), Vector3(-0.09, 0.79, 0.39))
+	_add_sphere(_companion_root, 0.065, _material(Color("#f7f3df")), Vector3(0.09, 0.79, 0.39))
+	_add_sphere(_companion_root, 0.028, _material(Color("#172622")), Vector3(-0.08, 0.79, 0.45))
+	_add_sphere(_companion_root, 0.028, _material(Color("#172622")), Vector3(0.10, 0.79, 0.45))
+	_add_sphere(_companion_root, 0.13, glow, Vector3(0.0, 1.02, -0.02))
+	_add_sphere(_companion_root, 0.16, shade, Vector3(0.0, 0.30, -0.42), Vector3(0.65, 0.65, 1.8))
+
+
+func update_companion(player_position: Vector3, player_basis: Basis, delta: float) -> void:
+	if not is_instance_valid(_companion_root):
+		return
+	_companion_phase += delta * 3.4
+	var target: Vector3 = player_position + player_basis * Vector3(0.0, 0.0, -1.35)
+	target.y = 0.0
+	_companion_root.global_position = _companion_root.global_position.lerp(target, clampf(delta * 5.0, 0.0, 1.0))
+	_companion_root.position.y = absf(sin(_companion_phase)) * 0.10
+	_companion_root.global_rotation.y = atan2(player_basis.z.x, player_basis.z.z)
+
+
+func set_companion_visible(visible: bool) -> void:
+	if is_instance_valid(_companion_root):
+		_companion_root.visible = visible
 
 
 func spawn_encounter_creature(species: Dictionary, world_position: Vector3) -> void:

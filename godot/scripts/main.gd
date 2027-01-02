@@ -903,6 +903,8 @@ func _on_switch_pressed() -> void:
 		return
 	team.update_creature(battle_session.player)
 	team.set_active(str(next_creature.get("instance_id", "")))
+	if is_instance_valid(world_builder):
+		world_builder.set_companion(team.get_active_creature())
 	battle_session.set_player_creature(team.get_active_creature())
 	battle_log_label.text = _tr("You sent out %s. The wild creature gets a turn!") % _creature_display_name(battle_session.player)
 	_run_wild_turn()

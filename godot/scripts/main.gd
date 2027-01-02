@@ -2,7 +2,7 @@ extends Node3D
 
 const WORLD_WIDTH: float = 5200.0
 const WORLD_HEIGHT: float = 1500.0
-const ENCOUNTER_DISTANCE: float = 115.0
+const ENCOUNTER_DISTANCE: float = 165.0
 const ENCOUNTER_CHANCE: float = 0.14
 
 const DataRepositoryScript = preload("res://scripts/infrastructure/game_data_repository.gd")
@@ -1033,6 +1033,8 @@ func _switch_world_creature() -> void:
 		status_message = _tr("There is no other healthy creature in your party.")
 	else:
 		team.set_active(str(next_creature.get("instance_id", "")))
+		if is_instance_valid(world_builder):
+			world_builder.set_companion(team.get_active_creature())
 		status_message = _tr("%s is now your active companion.") % _creature_display_name(next_creature)
 	_save_game()
 	_refresh_hud()

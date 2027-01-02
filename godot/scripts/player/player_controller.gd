@@ -1,13 +1,13 @@
 extends CharacterBody3D
 
-@export var move_speed: float = 4.8
+@export var move_speed: float = 3.2
 @export var look_sensitivity: float = 0.0032
 
 const WORLD_WIDTH: float = 52.0
 const WORLD_DEPTH: float = 15.0
 const PLAYER_RADIUS: float = 0.55
 
-var _camera_yaw: float = 0.0
+var _camera_yaw: float = PI
 var _camera_pitch: float = -0.12
 var _look_active: bool = false
 var _walk_phase: float = 0.0
@@ -27,6 +27,11 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if not is_physics_processing():
+		_look_active = false
+		if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		return
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT:
 		_look_active = event.pressed
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if _look_active else Input.MOUSE_MODE_VISIBLE

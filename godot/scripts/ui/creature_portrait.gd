@@ -49,7 +49,7 @@ func _build_viewport() -> void:
 	_viewport.size = Vector2i(320, 220)
 	_viewport.transparent_bg = true
 	_viewport.own_world_3d = true
-	_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	_viewport.render_target_update_mode = SubViewport.UPDATE_WHEN_VISIBLE
 	viewport_container.add_child(_viewport)
 
 	_scene_root = Node3D.new()

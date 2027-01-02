@@ -41,7 +41,7 @@ const BOND_SEED_COST: int = 25
 @onready var player: CharacterBody3D = $Player
 
 var world_builder
-var battle_stage: Node3D
+var battle_stage
 var battle_viewport_container: SubViewportContainer
 var repository
 var team

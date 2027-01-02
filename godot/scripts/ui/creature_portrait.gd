@@ -120,10 +120,6 @@ func _rebuild_model() -> void:
 		return
 	if is_instance_valid(_model_root):
 		_model_root.queue_free()
-	_model_root = Node3D.new()
-	_model_root.position.y = 0.12
-	_scene_root.add_child(_model_root)
-
 	_model_root = CreatureModelFactory.create_model(str(_creature_data.get("species_id","")),_creature_data.get("elements",[element]))
 	_model_root.position.y = 0.12
 	_scene_root.add_child(_model_root)

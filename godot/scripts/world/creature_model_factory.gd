@@ -97,7 +97,7 @@ static func _build_species(id: String, body: Node3D, head: Node3D, tail: Node3D,
 			_add_eyes(head, white, pupil, 0.19, 0.19)
 			for index in range(7):
 				var side := -1.0 if index % 2 == 0 else 1.0
-				var z := -0.28 + float(index / 2) * 0.17
+				var z := -0.28 + (float(index) / 2.0) * 0.17
 				_add_cone(body, 0.10, 0.38, accent, Vector3(side * (0.25 if index < 2 else 0.31),0.77+float(index%3)*0.08,z), Vector3(0,0,-side*0.72))
 			_add_leaf(tail, dark, Vector3(0,0,-0.25), Vector3(0.20,0.12,0.36), 0)
 		"creature.fernling":
@@ -272,7 +272,6 @@ static func _add_animation_rig(model: Node3D) -> void:
 		if finished_name != "creature/idle" and finished_name != "creature/walk":
 			animation_player.play("creature/idle")
 	)
-	animation_player.play("creature/idle")
 
 
 static func _make_animation(duration: float, looping: bool, tracks: Array) -> Animation:

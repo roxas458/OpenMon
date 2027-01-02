@@ -8,6 +8,8 @@ All 16 original species have a distinct low-poly silhouette and palette: Mossbit
 
 The models are generated from lightweight primitive meshes in `godot/scripts/world/creature_model_factory.gd`. They are original in-game designs, not imported Blender/GLB assets. The same catalogue is used by overworld companions, wild encounters, previews and battle combatants.
 
+The overworld received a light environmental detail pass with instanced grass and flowers, scattered stone clusters and small mushroom groups. These use MultiMesh where practical to keep draw-call and geometry costs controlled.
+
 ## Animation states
 
 Every model has an AnimationPlayer rig with:
@@ -22,7 +24,7 @@ This is a reusable low-poly animation foundation, not a bespoke hand-keyed skele
 
 ## Dedicated 3D battle
 
-Encounters now use a separate battle scene rendered in an isolated SubViewport. It owns its own World3D, arena, camera, environment, lights and persistent combatant models. Resolved battle actions trigger attacker/defender animations with impact or miss feedback. Turn order, damage, capture, rewards, progression and saves remain in the existing domain layer.
+Encounters now use a separate battle scene rendered in an isolated SubViewport. It owns its own World3D, arena, camera, environment, lights and persistent combatant models. Resolved battle actions are presented in sequence: attack animations complete before the opponent responds, fainted creatures play their fall animation, and hits/misses receive visual feedback. Repeated input is locked while a combat animation is resolving. Turn order, damage, capture, rewards, progression and saves remain in the existing domain layer.
 
 ## Compatibility and scope
 

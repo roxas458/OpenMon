@@ -32,6 +32,8 @@ func build_world(discovered_beacons: Array = []) -> void:
 	_create_forest()
 	_create_moonfen()
 	_create_water_features()
+	_create_ground_details()
+	_create_mushroom_clusters()
 	_create_field_station()
 	_create_fenkeeper_station()
 	_create_beacons(discovered_beacons)
@@ -67,6 +69,7 @@ func set_companion(creature: Dictionary) -> void:
 	_companion_root.name = "FollowingCompanion"
 	add_child(_companion_root)
 	_companion_instance_id = instance_id
+	_companion_was_moving = false
 	var creature_model := CreatureModelFactory.create_model(str(creature.get("species_id","")),creature.get("elements",[]))
 	creature_model.name = "CreatureModel"
 	creature_model.scale = Vector3.ONE*0.62
@@ -114,6 +117,82 @@ func clear_encounter_creature() -> void:
 		_encounter_root.queue_free()
 	_encounter_root = null
 
+
+func _create_ground_details() -> void:
+	var blade_mesh := BoxMesh.new()
+	blade_mesh.size = Vector3(0.035, 0.34, 0.045)
+	var grass_material := StandardMaterial3D.new()
+	grass_material.vertex_color_use_as_albedo = true
+	grass_material.roughness = 0.95
+	var grass_multi := MultiMesh.new()
+	grass_multi.transform_format = MultiMesh.TRANSFORM_3D
+	grass_multi.use_colors = true
+	grass_multi.mesh = blade_mesh
+	grass_multi.instance_count = 360
+	for index in range(grass_multi.instance_count):
+		var x := 0.35 + float((index * 79) % 5120) * 0.01
+		var z := 0.30 + float((index * 113) % 1450) * 0.01
+		var height := 0.65 + float(index % 5) * 0.12
+		var angle := float((index * 17) % 360) * PI / 180.0
+		var basis := Basis(Vector3.UP, angle).scaled(Vector3(1.0, height, 1.0))
+		grass_multi.set_instance_transform(index, Transform3D(basis, Vector3(x, 0.16 * height, z)))
+		grass_multi.set_instance_color(index, Color("#49754a").lerp(Color("#91aa61"), float(index % 7) / 7.0))
+	var grass_instance := MultiMeshInstance3D.new()
+	grass_instance.name = "GroundGrass"
+	grass_instance.multimesh = grass_multi
+	grass_instance.material_override = grass_material
+	add_child(grass_instance)
+
+	var flower_mesh := SphereMesh.new()
+	flower_mesh.radius = 0.075
+	flower_mesh.height = 0.15
+	var flower_material := StandardMaterial3D.new()
+	flower_material.vertex_color_use_as_albedo = true
+	flower_material.roughness = 0.7
+	var flower_multi := MultiMesh.new()
+	flower_multi.transform_format = MultiMesh.TRANSFORM_3D
+	flower_multi.use_colors = true
+	flower_multi.mesh = flower_mesh
+	flower_multi.instance_count = 92
+	var flower_colors := [Color("#e7d99a"), Color("#d6a5a0"), Color("#b7c8a0"), Color("#e6e3c6")]
+	for index in range(flower_multi.instance_count):
+		var x := 0.55 + float((index * 149) % 5100) * 0.01
+		var z := 0.45 + float((index * 83) % 1440) * 0.01
+		var scale_value := 0.65 + float(index % 4) * 0.12
+		flower_multi.set_instance_transform(index, Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * scale_value), Vector3(x, 0.16, z)))
+		flower_multi.set_instance_color(index, flower_colors[index % flower_colors.size()])
+	var flower_instance := MultiMeshInstance3D.new()
+	flower_instance.name = "WildFlowers"
+	flower_instance.multimesh = flower_multi
+	flower_instance.material_override = flower_material
+	add_child(flower_instance)
+
+	for index in range(24):
+		var x := 2.0 + float((index * 211) % 4950) * 0.01
+		var z := 0.7 + float((index * 157) % 1330) * 0.01
+		var at := Vector3(x, 0.11, z)
+		var pebble_color := Color("#6d786c") if index % 2 == 0 else Color("#8d907b")
+		_add_sphere(self, 0.16 + float(index % 3) * 0.035, _material(pebble_color), at, Vector3(1.5, 0.72, 1.0))
+		_add_sphere(self, 0.09, _material(pebble_color.lightened(0.16)), at + Vector3(0.20, 0.08, 0.12), Vector3(1.2,0.8,1.0))
+
+
+func _create_mushroom_clusters() -> void:
+	for cluster_index in range(18):
+		var center := Vector2(
+			1.2 + float((cluster_index * 283) % 4950) * 0.01,
+			0.8 + float((cluster_index * 197) % 1330) * 0.01
+		)
+		for mushroom_index in range(3):
+			var angle := float(mushroom_index) * TAU / 3.0 + float(cluster_index) * 0.43
+			var radius := 0.16 + float(mushroom_index % 2) * 0.11
+			var height := 0.22 + float((cluster_index + mushroom_index) % 3) * 0.05
+			var point := Vector3(center.x + cos(angle) * radius, 0.0, center.y + sin(angle) * radius)
+			var stem_material := _material(Color("#d8caa4"))
+			var cap_color := Color("#a65c4e") if cluster_index % 3 == 0 else (Color("#c6a96c") if cluster_index % 3 == 1 else Color("#7d9d77"))
+			_add_cylinder(self, 0.045, height, stem_material, point + Vector3(0.0,height*0.5,0.0))
+			_add_sphere(self, 0.12, _material(cap_color), point + Vector3(0.0,height,0.0), Vector3(1.0,0.55,1.0))
+			if cluster_index % 4 == 0:
+				_add_sphere(self, 0.035, _material(Color("#c5e7a3"),true), point + Vector3(0.0,height+0.07,0.0))
 
 func _create_material_library() -> void:
 	_materials = {

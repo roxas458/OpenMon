@@ -42,7 +42,7 @@ func play_action(action: Dictionary) -> void:
 	var defender: Node3D = _player_model if wild_is_attacking else _wild_model
 	CreatureModelFactory.play_model(attacker, "attack")
 	if bool(action.get("hit",false)):
-		CreatureModelFactory.play_model(defender, "hit")
+		CreatureModelFactory.play_model(defender, "faint" if bool(action.get("fainted",false)) else "hit")
 		_spawn_impact(defender)
 	else:
 		_spawn_miss_spark(attacker)
@@ -133,6 +133,7 @@ func _create_combatant(creature: Dictionary, node_name: String, at: Vector3, yaw
 	model.rotation.y = yaw
 	model.scale = Vector3.ONE*model_scale
 	_arena_root.add_child(model)
+	CreatureModelFactory.play_model(model,"idle")
 	return model
 
 

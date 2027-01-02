@@ -56,6 +56,7 @@ var has_existing_save: bool = false
 var echo_reward_claimed: bool = false
 var credits: int = 0
 var capture_bonus: int = 0
+var _battle_action_pending: bool = false
 
 var next_instance_index: int = 1
 var encounter_count: int = 0
@@ -852,26 +853,31 @@ func _refresh_battle_ui() -> void:
 	battle_action_container.add_child(seed_button)
 
 func _on_player_move(move_id: String) -> void:
-	if battle_session == null:
+	if battle_session == null or _battle_action_pending:
 		return
+	_battle_action_pending = true
 	var action: Dictionary = battle_session.use_player_move(move_id)
 	if not action.get("ok", false):
+		_battle_action_pending = false
 		battle_log_label.text = _tr("That move cannot be used.")
 		return
 
 	battle_log_label.text = _format_battle_action(action)
-	if is_instance_valid(battle_stage):
-		battle_stage.play_action(action)
 	team.update_creature(battle_session.player)
+	await _play_battle_action(action)
+	if battle_session == null:
+		_battle_action_pending = false
+		return
 	if battle_session.status == "won":
+		_battle_action_pending = false
 		_finish_battle("won")
 		return
 
-	_run_wild_turn()
-
+	_battle_action_pending = false
+	await _run_wild_turn()
 
 func _on_capture_pressed() -> void:
-	if battle_session == null:
+	if battle_session == null or battle_session.status != "active" or _battle_action_pending:
 		return
 	var result: Dictionary = battle_session.try_capture(capture_bonus)
 	capture_bonus = 0
@@ -889,22 +895,20 @@ func _on_capture_pressed() -> void:
 			_refresh_battle_ui()
 	else:
 		battle_log_label.text = _tr("It resisted the bond (%d%% chance). The wild creature acts!") % int(result.get("chance", 0))
-		_run_wild_turn()
-
+		await _run_wild_turn()
 
 func _on_run_pressed() -> void:
-	if battle_session == null:
+	if battle_session == null or battle_session.status != "active" or _battle_action_pending:
 		return
 	var result: Dictionary = battle_session.try_escape()
 	if result.get("escaped", false):
 		_finish_battle("escaped")
 	else:
 		battle_log_label.text = _tr("You could not get away. The wild creature acts!")
-		_run_wild_turn()
-
+		await _run_wild_turn()
 
 func _on_switch_pressed() -> void:
-	if battle_session == null:
+	if battle_session == null or battle_session.status != "active" or _battle_action_pending:
 		return
 	var current_id: String = str(battle_session.player.get("instance_id", ""))
 	var next_creature: Dictionary = team.get_next_able_creature(current_id)
@@ -916,13 +920,12 @@ func _on_switch_pressed() -> void:
 		world_builder.set_companion(team.get_active_creature())
 	battle_session.set_player_creature(team.get_active_creature())
 	if is_instance_valid(battle_stage):
-		battle_stage.sync_combatants(battle_session.player,battle_session.wild)
+		battle_stage.sync_combatants(battle_session.player, battle_session.wild)
 	battle_log_label.text = _tr("You sent out %s. The wild creature gets a turn!") % _creature_display_name(battle_session.player)
-	_run_wild_turn()
-
+	await _run_wild_turn()
 
 func _run_wild_turn() -> void:
-	if battle_session == null:
+	if battle_session == null or _battle_action_pending:
 		return
 	if battle_session.status != "active":
 		if battle_session.status == "player_fainted":
@@ -931,20 +934,20 @@ func _run_wild_turn() -> void:
 			_finish_battle("lost")
 		return
 
+	_battle_action_pending = true
 	var action: Dictionary = battle_session.perform_wild_turn()
-	team.update_creature(battle_session.player)
 	if action.get("ok", false):
 		battle_log_label.text = _format_battle_action(action)
-		if is_instance_valid(battle_stage):
-			battle_stage.play_action(action)
+		await _play_battle_action(action)
 	if battle_session.status == "player_fainted":
 		_handle_player_fainted()
 	elif battle_session.status == "lost":
 		_finish_battle("lost")
 	else:
+		team.update_creature(battle_session.player)
 		_save_game()
 		_refresh_battle_ui()
-
+	_battle_action_pending = false
 
 func _handle_player_fainted() -> void:
 	var fainted_name: String = _creature_display_name(battle_session.player)
@@ -978,6 +981,14 @@ func _format_battle_action(action: Dictionary) -> String:
 			int(action.get("damage", 0))
 		]
 	return _tr("%s used %s, but missed.") % [actor_name, move_name]
+
+func _play_battle_action(action: Dictionary) -> void:
+	if is_instance_valid(battle_stage):
+		battle_stage.play_action(action)
+	var duration: float = 0.56
+	if bool(action.get("fainted", false)):
+		duration = 0.96
+	await get_tree().create_timer(duration).timeout
 
 func _finish_battle(outcome: String) -> void:
 	if battle_session == null:
@@ -1020,6 +1031,7 @@ func _finish_battle(outcome: String) -> void:
 		world_builder.set_companion_visible(true)
 	battle_session = null
 	capture_bonus = 0
+	_battle_action_pending = false
 	player.set_physics_process(true)
 	last_player_position = _player_world_point()
 	distance_since_encounter = 0.0
@@ -1316,7 +1328,7 @@ func _purchase_item(item_id: String, cost: int) -> void:
 
 
 func _on_battle_tonic_pressed() -> void:
-	if battle_session == null or battle_session.status != "active":
+	if battle_session == null or battle_session.status != "active" or _battle_action_pending:
 		return
 	var definition: Dictionary = inventory_service.get_definition(FIELD_TONIC_ID)
 	var creature: Dictionary = battle_session.player.duplicate(true)
@@ -1330,11 +1342,10 @@ func _on_battle_tonic_pressed() -> void:
 	team.update_creature(creature)
 	battle_log_label.text = _tr("%s used a Field Tonic and recovered %d health. The wild creature gets a turn.") % [_creature_display_name(creature), healed]
 	_refresh_battle_ui()
-	_run_wild_turn()
-
+	await _run_wild_turn()
 
 func _on_bond_seed_pressed() -> void:
-	if battle_session == null or battle_session.status != "active" or capture_bonus >= 30:
+	if battle_session == null or battle_session.status != "active" or capture_bonus >= 30 or _battle_action_pending:
 		return
 	if not inventory_service.consume(BOND_SEED_ID):
 		return
@@ -1342,8 +1353,7 @@ func _on_bond_seed_pressed() -> void:
 	capture_bonus = mini(30, capture_bonus + bonus)
 	battle_log_label.text = _tr("The Bond Seed brightens the connection. Your next bonding attempt gains +%d%%.") % capture_bonus
 	_refresh_battle_ui()
-	_run_wild_turn()
-
+	await _run_wild_turn()
 
 func _save_game() -> void:
 	if repository == null or team == null:

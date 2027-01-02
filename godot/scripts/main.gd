@@ -362,7 +362,7 @@ func _build_ui() -> void:
 	message_label = _make_label(status_message, 14, Color(0.91, 0.92, 0.84))
 	message_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	bottom_box.add_child(message_label)
-	var controls_label := _make_label(_tr("Move: WASD / Arrows    •    E: interact    •    J: journal    •    I: pack    •    Esc: settings"), 11, Color(0.61, 0.72, 0.66))
+	var controls_label := _make_label(_tr("Move: WASD / Arrows    •    Hold RMB: rotate camera    •    E: interact    •    J: journal    •    I: pack"), 11, Color(0.61, 0.72, 0.66))
 	bottom_box.add_child(controls_label)
 	context_hint_label = _make_label(_tr("Press E to speak with Nara"), 12, Color(0.91, 0.78, 0.44))
 	context_hint_label.visible = false
@@ -559,7 +559,7 @@ func _build_ui() -> void:
 	volume_slider.value_changed.connect(_on_volume_changed)
 	volume_row.add_child(volume_slider)
 	settings_box.add_child(volume_row)
-	var help := _make_label(_tr("Move: WASD / Arrows    •    E: interact    •    J: journal    •    I: pack    •    K: atlas    •    Esc: settings"), 12, Color(0.61, 0.72, 0.66))
+	var help := _make_label(_tr("Move: WASD / Arrows    •    Hold RMB: rotate camera    •    E: interact    •    J: journal    •    I: pack    •    K: atlas"), 12, Color(0.61, 0.72, 0.66))
 	help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	settings_box.add_child(help)
 	settings_box.add_child(_make_button(_tr("Close"), _close_settings))
@@ -596,7 +596,7 @@ func _build_ui() -> void:
 	divider.color = Color(0.49, 0.70, 0.52, 0.72)
 	divider.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	title_box.add_child(divider)
-	var details := _make_label(_tr("12 SPECIES  •  5 ELEMENTS  •  A WORLD TO DISCOVER"), 12, Color(0.60, 0.72, 0.64))
+	var details := _make_label(_tr("16 SPECIES  •  5 ELEMENTS  •  A 3D WORLD TO DISCOVER"), 12, Color(0.60, 0.72, 0.64))
 	details.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title_box.add_child(details)
 	var begin_text: String = _tr("CONTINUE JOURNEY") if has_existing_save else _tr("BEGIN ADVENTURE")
@@ -609,7 +609,7 @@ func _build_ui() -> void:
 	var quit_button := _make_button(_tr("Quit"), _quit_game)
 	quit_button.custom_minimum_size = Vector2(340, 46)
 	title_box.add_child(quit_button)
-	var version_label := _make_label(_tr("VERSION 0.5.0  •  THE AWAKENING"), 10, Color(0.49, 0.63, 0.55))
+	var version_label := _make_label(_tr("VERSION 0.7.0  •  INTO 3D"), 10, Color(0.49, 0.63, 0.55))
 	version_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title_box.add_child(version_label)
 	starter_panel = _make_panel()

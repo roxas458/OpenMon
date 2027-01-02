@@ -136,12 +136,13 @@ const RU: Dictionary = {
 	"Audio": "Звук",
 	"VERSION 0.7.0  •  INTO 3D": "ВЕРСИЯ 0.7.0  •  ПЕРЕХОД В 3D",
 	"Hold RMB to rotate camera": "Удерживай ПКМ, чтобы вращать камеру",
-	"16 SPECIES  •  5 ELEMENTS  •  A WORLD TO DISCOVER": "16 ВИДОВ  •  5 СТИХИЙ  •  МИР ДЛЯ ОТКРЫТИЙ",
+	"16 SPECIES  •  5 ELEMENTS  •  A 3D WORLD TO DISCOVER": "16 ВИДОВ  •  5 СТИХИЙ  •  ТРЁХМЕРНЫЙ МИР ДЛЯ ОТКРЫТИЙ",
 	"Moonfen Marsh": "Лунная топь",
 	"Press E to rest with Yara": "Нажми E, чтобы отдохнуть у Яры",
 	"Yara can restore your whole team for 25 credits. You do not have enough yet.": "Яра может восстановить всю команду за 25 кредитов. Пока средств не хватает.",
 	"Yara restored every companion for 25 credits. The marsh feels less dangerous already.": "Яра восстановила всю команду за 25 кредитов. Теперь топь уже не кажется такой опасной.",
-	"The Moonfen causeway opens after the three beacons sing and Nara records your companion's awakening.": "Путь в Лунную топь откроется, когда запоют три маяка и Нара запишет пробуждение твоего спутника."
+	"The Moonfen causeway opens after the three beacons sing and Nara records your companion's awakening.": "Путь в Лунную топь откроется, когда запоют три маяка и Нара запишет пробуждение твоего спутника.",
+	"Move: WASD / Arrows    •    Hold RMB: rotate camera    •    E: interact    •    J: journal    •    I: pack": "Движение: WASD / стрелки    •    ПКМ: вращение камеры    •    E: взаимодействие    •    J: журнал    •    I: рюкзак"
 }
 
 

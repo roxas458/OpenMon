@@ -1,4 +1,4 @@
-extends Node2D
+extends Node3D
 
 const WORLD_WIDTH: float = 5200.0
 const WORLD_HEIGHT: float = 1500.0
@@ -18,6 +18,7 @@ const LocalizationScript = preload("res://scripts/ui/localization.gd")
 const SettingsServiceScript = preload("res://scripts/infrastructure/settings_service.gd")
 const EchoBeaconServiceScript = preload("res://scripts/domain/progression/echo_beacon_service.gd")
 const EvolutionServiceScript = preload("res://scripts/domain/creatures/evolution_service.gd")
+const WorldBuilderScript = preload("res://scripts/world/world_builder.gd")
 const RegionAccessServiceScript = preload("res://scripts/domain/world/region_access_service.gd")
 const MenuBackdropScript = preload("res://scripts/ui/menu_backdrop.gd")
 const OpenMonTheme = preload("res://ui/openmon_theme.tres")
@@ -39,6 +40,7 @@ const BOND_SEED_COST: int = 25
 
 @onready var player: CharacterBody2D = $Player
 
+var world_builder: Node3D
 var repository
 var team
 var encounter_service
@@ -103,11 +105,6 @@ func _ready() -> void:
 	_apply_display_settings()
 	_apply_audio_settings()
 
-	var world_camera: Camera2D = $Player/Camera2D
-	world_camera.limit_left = 0
-	world_camera.limit_top = 0
-	world_camera.limit_right = int(WORLD_WIDTH)
-	world_camera.limit_bottom = int(WORLD_HEIGHT)
 
 	repository = DataRepositoryScript.new()
 	team = PlayerTeamScript.new()
@@ -129,11 +126,14 @@ func _ready() -> void:
 	quest_service.configure(repository.quests)
 	inventory_service.configure(repository.items)
 	_load_or_create_profile()
+	world_builder = Node3D.new()
+	world_builder.set_script(WorldBuilderScript)
+	add_child(world_builder)
+	world_builder.build_world(echo_beacon_service.discovered_ids)
 	_build_ui()
 	_show_title_screen()
-	last_player_position = player.position
+	last_player_position = _player_world_point()
 	_refresh_hud()
-	queue_redraw()
 
 
 func _process(delta: float) -> void:
@@ -175,9 +175,9 @@ func _process(delta: float) -> void:
 		_toggle_inventory()
 		return
 	if Input.is_action_just_pressed("interact"):
-		if player.position.distance_to(CAMPKEEPER_POSITION) <= 92.0:
+		if _player_world_point().distance_to(CAMPKEEPER_POSITION) <= 92.0:
 			_interact_campkeeper()
-		elif player.position.distance_to(FENKEEPER_POSITION) <= 104.0 and current_location == "Moonfen Marsh":
+		elif _player_world_point().distance_to(FENKEEPER_POSITION) <= 104.0 and current_location == "Moonfen Marsh":
 			_interact_fenkeeper()
 		else:
 			var beacon_id: String = _nearest_beacon_id()
@@ -201,12 +201,12 @@ func _process(delta: float) -> void:
 		_autosave_elapsed = 0.0
 		_save_game()
 
-	var current_position: Vector2 = player.position
+	var current_position: Vector2 = _player_world_point()
 	var moonfen_unlocked: bool = RegionAccessServiceScript.is_moonfen_unlocked(echo_beacon_service.discovered_ids.size(), quest_service.completed_ids.has("quest.new_form"))
 	if current_position.x >= RegionAccessServiceScript.MOONFEN_START_X and not moonfen_unlocked:
 		player.position.x = RegionAccessServiceScript.MOONFEN_START_X - 18.0
 		player.velocity.x = 0.0
-		current_position = player.position
+		current_position = _player_world_point()
 		if not _moonfen_gate_hint_shown:
 			status_message = _tr("The Moonfen causeway opens after the three beacons sing and Nara records your companion's awakening.")
 			_refresh_hud()
@@ -228,223 +228,8 @@ func _process(delta: float) -> void:
 		if encounter_service.should_trigger(ENCOUNTER_CHANCE):
 			_start_random_encounter()
 
-func _draw() -> void:
-	draw_rect(Rect2(Vector2.ZERO, Vector2(WORLD_WIDTH, WORLD_HEIGHT)), Color("#263b2d"), true)
-	for band in range(15):
-		var band_y: float = float(band) * WORLD_HEIGHT / 15.0
-		var shade: Color = Color("#2a4533").lerp(Color("#1e352c"), float(band) / 15.0)
-		draw_rect(Rect2(0, band_y, WORLD_WIDTH, WORLD_HEIGHT / 15.0 + 1.0), shade, true)
-	for patch in range(42):
-		var patch_position := Vector2(45 + (patch * 271) % 3690, 40 + (patch * 193) % 1390)
-		var patch_color: Color = Color("#35543a") if patch % 2 == 0 else Color("#304b35")
-		draw_circle(patch_position, 34.0 + float(patch % 5) * 7.0, Color(patch_color.r, patch_color.g, patch_color.b, 0.23))
-	draw_rect(Rect2(Vector2(3860.0, 0.0), Vector2(1340.0, WORLD_HEIGHT)), Color("#263c3a"), true)
-	for marsh_band in range(9):
-		var marsh_y: float = float(marsh_band) * WORLD_HEIGHT / 9.0
-		draw_rect(Rect2(Vector2(3860.0, marsh_y), Vector2(1340.0, WORLD_HEIGHT / 9.0 + 1.0)), Color("#294443").lerp(Color("#203638"), float(marsh_band) / 9.0), true)
-	for blade in range(360):
-		var grass_position := Vector2(18 + (blade * 149) % 3760, 22 + (blade * 239) % 1450)
-		if grass_position.x >= 3860.0 or grass_position.distance_to(Vector2(1740, 1120)) < 205.0 or grass_position.distance_to(Vector2(2950, 1150)) < 220.0:
-			continue
-		var grass_tone: Color = Color("#8da96a", 0.50) if blade % 3 == 0 else Color("#668d58", 0.56)
-		draw_line(grass_position, grass_position + Vector2(-4, -10 - (blade % 5)), grass_tone, 2.0, true)
-		if blade % 4 == 0:
-			draw_line(grass_position + Vector2(3, 0), grass_position + Vector2(7, -8), Color("#a3b87a", 0.38), 1.5, true)
-	var trail_points := PackedVector2Array([
-		Vector2(-20, 922), Vector2(420, 862), Vector2(760, 902),
-		Vector2(1120, 762), Vector2(1510, 792), Vector2(1900, 622),
-		Vector2(2200, 592), Vector2(2460, 692), Vector2(2810, 612),
-		Vector2(3180, 762), Vector2(3500, 692), Vector2(3820, 722), Vector2(4050, 760), Vector2(4350, 690), Vector2(4700, 820), Vector2(5140, 760)
-	])
-	for index in range(trail_points.size() - 1):
-		draw_line(trail_points[index] + Vector2(0, 9), trail_points[index + 1] + Vector2(0, 9), Color("#15291e", 0.34), 122.0, true)
-		draw_line(trail_points[index], trail_points[index + 1], Color("#716344"), 116.0, true)
-		draw_line(trail_points[index], trail_points[index + 1], Color("#9b8760"), 98.0, true)
-		draw_line(trail_points[index], trail_points[index + 1], Color("#b09a6b", 0.54), 2.0, true)
-	_draw_pond(Vector2(1740, 1120), 180.0, Color("#3d8290"))
-	_draw_pond(Vector2(2950, 1150), 198.0, Color("#347984"))
-	for row in range(5):
-		for column in range(9):
-			var tree_position := Vector2(110 + column * 245 + (row % 2) * 55, 90 + row * 300)
-			if tree_position.distance_to(Vector2(1740, 1120)) < 265.0 or tree_position.distance_to(Vector2(920, 730)) < 265.0:
-				continue
-			_draw_tree(tree_position, 0.82 + float((row + column) % 3) * 0.12, (row + column) % 4)
-	for row in range(5):
-		for column in range(7):
-			var forest_position := Vector2(2320 + column * 225 + (row % 2) * 50, 100 + row * 290)
-			if forest_position.distance_to(Vector2(2950, 1150)) < 252.0:
-				continue
-			_draw_tree(forest_position, 1.0 + float((row + column) % 3) * 0.13, (row + column + 1) % 4)
-	for index in range(76):
-		var fern_position := Vector2(2260 + (index * 113) % 1480, 75 + (index * 179) % 1330)
-		draw_line(fern_position, fern_position + Vector2(-8, -16), Color("#739c68", 0.70), 2.4, true)
-		draw_line(fern_position, fern_position + Vector2(0, -21), Color("#9db47a", 0.68), 2.4, true)
-		draw_line(fern_position, fern_position + Vector2(9, -15), Color("#638d60", 0.72), 2.4, true)
-	for flower_index in range(74):
-		var flower_position := Vector2(75 + (flower_index * 137) % 2020, 75 + (flower_index * 211) % 1340)
-		if flower_position.distance_to(Vector2(1740, 1120)) > 205.0:
-			_draw_flower(flower_position, flower_index % 4)
-	for stone_index in range(32):
-		var stone_position := Vector2(120 + (stone_index * 311) % 3650, 100 + (stone_index * 173) % 1300)
-		if stone_position.distance_to(Vector2(920, 620)) > 280.0:
-			draw_circle(stone_position + Vector2(2, 4), 8.0, Color("#15251e", 0.35))
-			draw_circle(stone_position, 7.0, Color("#7d8870", 0.74))
-			draw_arc(stone_position + Vector2(-1, -1), 5.0, PI, TAU, 16, Color("#bdc0a0", 0.45), 1.3)
-	draw_rect(Rect2(Vector2(1630, 1094), Vector2(220, 42)), Color("#352a1e"), true)
-	draw_rect(Rect2(Vector2(1634, 1092), Vector2(212, 34)), Color("#926f45"), true)
-	for plank in range(9):
-		draw_line(Vector2(1644 + plank * 24, 1094), Vector2(1644 + plank * 24, 1128), Color("#d0a873", 0.78), 3.0, true)
-	draw_line(Vector2(1630, 1091), Vector2(1850, 1091), Color("#d9bd87"), 4.0, true)
-	for beacon in ECHO_BEACONS:
-		_draw_beacon(beacon["position"], echo_beacon_service != null and echo_beacon_service.is_discovered(str(beacon["id"])))
-	_draw_field_station()
-	_draw_moonfen_environment()
-	if OpenMonFont != null:
-		draw_string(OpenMonFont, Vector2(220, 210), _tr("Grove Edge").to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, 25, Color("#c4d9ac", 0.90))
-		draw_string(OpenMonFont, Vector2(2500, 210), _tr("Fernwood Trail").to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, 25, Color("#a5c9c4", 0.90))
-		draw_string(OpenMonFont, Vector2(4100, 210), _tr("Moonfen Marsh").to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, 25, Color("#a9c5c2", 0.92))
-
-
-func _draw_moonfen_environment() -> void:
-	_draw_pond(Vector2(4200.0, 390.0), 154.0, Color("#376f78"))
-	_draw_pond(Vector2(4870.0, 1115.0), 188.0, Color("#285e67"))
-	_draw_pond(Vector2(4460.0, 1260.0), 88.0, Color("#3d7775"))
-	for tree_index in range(9):
-		var willow_position := Vector2(3950.0 + float((tree_index * 151) % 1190), 110.0 + float((tree_index * 197) % 1220))
-		if willow_position.distance_to(Vector2(4200.0, 390.0)) < 188.0 or willow_position.distance_to(Vector2(4870.0, 1115.0)) < 220.0:
-			continue
-		_draw_marsh_willow(willow_position, 0.78 + float(tree_index % 3) * 0.12)
-	for reed_index in range(112):
-		var reed_position := Vector2(3890.0 + float((reed_index * 113) % 1290), 35.0 + float((reed_index * 181) % 1420))
-		if reed_position.distance_to(Vector2(4200.0, 390.0)) < 180.0 or reed_position.distance_to(Vector2(4870.0, 1115.0)) < 216.0:
-			continue
-		var reed_height: float = 12.0 + float(reed_index % 5) * 3.0
-		draw_line(reed_position, reed_position + Vector2(-4.0, -reed_height), Color("#8da77a", 0.72), 2.2, true)
-		draw_line(reed_position, reed_position + Vector2(2.0, -reed_height - 5.0), Color("#b1b886", 0.68), 2.0, true)
-		if reed_index % 3 == 0:
-			draw_line(reed_position + Vector2(2.0, -reed_height - 5.0), reed_position + Vector2(3.0, -reed_height - 13.0), Color("#b28a5d", 0.82), 2.6, true)
-	for plank_index in range(17):
-		var plank_x: float = 3890.0 + float(plank_index) * 76.0
-		var plank_y: float = 744.0 + sin(float(plank_index) * 0.42) * 22.0
-		draw_rect(Rect2(Vector2(plank_x, plank_y), Vector2(68.0, 18.0)), Color("#604a35"), true)
-		draw_line(Vector2(plank_x + 5.0, plank_y + 2.0), Vector2(plank_x + 60.0, plank_y + 2.0), Color("#c29d69", 0.72), 2.0, true)
-	_draw_fenkeeper_station()
-
-
-func _draw_marsh_willow(position: Vector2, tree_scale: float) -> void:
-	draw_circle(position + Vector2(8.0, 24.0 * tree_scale), 33.0 * tree_scale, Color("#0d2424", 0.35))
-	draw_line(position, position + Vector2(0.0, -54.0 * tree_scale), Color("#665542"), 10.0 * tree_scale, true)
-	for branch in range(5):
-		var offset: float = float(branch - 2) * 13.0 * tree_scale
-		draw_line(position + Vector2(0.0, -36.0 * tree_scale), position + Vector2(offset, -76.0 * tree_scale), Color("#80684a"), 3.0 * tree_scale, true)
-		draw_line(position + Vector2(offset, -76.0 * tree_scale), position + Vector2(offset - 4.0, -46.0 * tree_scale), Color("#7d9a79", 0.82), 2.0 * tree_scale, true)
-	draw_circle(position + Vector2(-12.0, -70.0 * tree_scale), 29.0 * tree_scale, Color("#2d6258", 0.92))
-	draw_circle(position + Vector2(14.0, -64.0 * tree_scale), 26.0 * tree_scale, Color("#3b7566", 0.88))
-	draw_circle(position + Vector2(0.0, -91.0 * tree_scale), 22.0 * tree_scale, Color("#63876c", 0.84))
-	draw_circle(position + Vector2(18.0, -83.0 * tree_scale), 4.0 * tree_scale, Color("#c3d49a", 0.72))
-
-
-func _draw_fenkeeper_station() -> void:
-	draw_rect(Rect2(Vector2(4490.0, 680.0), Vector2(178.0, 100.0)), Color("#263b36"))
-	draw_rect(Rect2(Vector2(4502.0, 690.0), Vector2(154.0, 87.0)), Color("#765c42"))
-	draw_colored_polygon(PackedVector2Array([
-		Vector2(4478.0, 694.0), Vector2(4580.0, 624.0), Vector2(4684.0, 694.0),
-		Vector2(4668.0, 706.0), Vector2(4580.0, 653.0), Vector2(4494.0, 706.0)
-	]), Color("#354f49"))
-	draw_rect(Rect2(Vector2(4558.0, 724.0), Vector2(42.0, 53.0)), Color("#3d3830"))
-	draw_rect(Rect2(Vector2(4564.0, 730.0), Vector2(30.0, 38.0)), Color("#d9b879", 0.75))
-	draw_circle(Vector2(4580.0, 697.0), 15.0, Color("#efd3a1", 0.13))
-	draw_circle(Vector2(4580.0, 697.0), 6.0, Color("#e8cb83"))
-	for dock_index in range(8):
-		draw_rect(Rect2(Vector2(4440.0 + float(dock_index) * 42.0, 794.0), Vector2(38.0, 12.0)), Color("#8d704d"))
-	draw_circle(FENKEEPER_POSITION + Vector2(0.0, 22.0), 16.0, Color("#102b29", 0.48))
-	draw_rect(Rect2(FENKEEPER_POSITION + Vector2(-12.0, -1.0), Vector2(24.0, 36.0)), Color("#527b72"))
-	draw_line(FENKEEPER_POSITION + Vector2(-3.0, 3.0), FENKEEPER_POSITION + Vector2(12.0, 13.0), Color("#d6bf83"), 4.0, true)
-	draw_circle(FENKEEPER_POSITION + Vector2(0.0, -17.0), 12.0, Color("#d5a77f"))
-	draw_arc(FENKEEPER_POSITION + Vector2(0.0, -20.0), 13.0, PI, TAU, 22, Color("#463b32"), 4.0, true)
-	draw_circle(FENKEEPER_POSITION + Vector2(0.0, -32.0), 5.0, Color("#a9b98a"))
-
-
-func _draw_pond(center: Vector2, radius: float, water_color: Color) -> void:
-	draw_circle(center + Vector2(0, 12), radius + 16.0, Color("#102820", 0.48))
-	draw_circle(center, radius + 9.0, Color("#62775c"))
-	draw_circle(center, radius, water_color)
-	draw_circle(center + Vector2(-32, -40), radius * 0.70, Color("#79b5b4", 0.14))
-	draw_arc(center, radius * 0.80, 0.0, TAU, 96, Color("#acd5c7", 0.55), 3.0, true)
-	draw_arc(center + Vector2(-8, 4), radius * 0.58, 0.0, TAU, 96, Color("#b7e0ce", 0.34), 2.0, true)
-	for ripple in range(5):
-		var ripple_y: float = center.y - 66.0 + float(ripple) * 29.0
-		draw_line(Vector2(center.x - 52.0 + ripple * 8.0, ripple_y), Vector2(center.x + 38.0 + ripple * 7.0, ripple_y), Color("#d1e8cc", 0.36), 2.0, true)
-	draw_circle(center + Vector2(-44, -30), 5.0, Color("#e0e8c7", 0.74))
-
-
-func _draw_tree(position: Vector2, tree_scale: float, variant: int) -> void:
-	var shadow := position + Vector2(4.0, 20.0 * tree_scale)
-	draw_set_transform(shadow, 0.0, Vector2(1.48 * tree_scale, 0.46 * tree_scale))
-	draw_circle(Vector2.ZERO, 36.0, Color("#081a12", 0.40))
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-	draw_line(position + Vector2(0, 18.0 * tree_scale), position + Vector2(0, -45.0 * tree_scale), Color("#604a31"), 12.0 * tree_scale, true)
-	draw_line(position + Vector2(-2, -4.0 * tree_scale), position + Vector2(-22.0 * tree_scale, -28.0 * tree_scale), Color("#80613a"), 5.0 * tree_scale, true)
-	var base: Color = Color("#254c34") if variant % 2 == 0 else Color("#1d493f")
-	var highlight: Color = Color("#4c7850") if variant % 2 == 0 else Color("#367063")
-	draw_circle(position + Vector2(-4, -43.0 * tree_scale), 42.0 * tree_scale, Color("#132f22"))
-	draw_circle(position + Vector2(-13.0 * tree_scale, -53.0 * tree_scale), 35.0 * tree_scale, base)
-	draw_circle(position + Vector2(17.0 * tree_scale, -42.0 * tree_scale), 31.0 * tree_scale, base.darkened(0.08))
-	draw_circle(position + Vector2(-25.0 * tree_scale, -28.0 * tree_scale), 24.0 * tree_scale, highlight)
-	draw_circle(position + Vector2(7.0 * tree_scale, -66.0 * tree_scale), 22.0 * tree_scale, highlight.lightened(0.08))
-	draw_arc(position + Vector2(-10.0 * tree_scale, -54.0 * tree_scale), 30.0 * tree_scale, PI, TAU * 0.95, 32, Color("#99b878", 0.40), 2.0 * tree_scale, true)
-	if variant == 1:
-		draw_circle(position + Vector2(25.0 * tree_scale, -66.0 * tree_scale), 7.0 * tree_scale, Color("#dfbd76", 0.88))
-
-
-func _draw_flower(position: Vector2, variant: int) -> void:
-	var petal_color: Color = Color("#e8d59b") if variant % 2 == 0 else Color("#dcaab0")
-	for petal in range(4):
-		var angle: float = float(petal) * PI * 0.5
-		var offset := Vector2(cos(angle), sin(angle)) * 4.0
-		draw_circle(position + offset, 2.8, petal_color)
-	draw_circle(position, 2.2, Color("#c6a85b"))
-
-
-func _draw_beacon(position: Vector2, discovered: bool) -> void:
-	var glow: Color = Color("#8be0bd", 0.12) if not discovered else Color("#edcd84", 0.18)
-	draw_circle(position, 94.0, glow)
-	draw_circle(position, 72.0, Color("#6aab8a", 0.09))
-	draw_arc(position, 68.0, 0.0, TAU, 72, Color("#a9e3c7", 0.52), 3.0, true)
-	draw_circle(position + Vector2(0, 22), 34.0, Color("#142a22"))
-	draw_colored_polygon(PackedVector2Array([
-		position + Vector2(-22, 38), position + Vector2(-20, -38),
-		position + Vector2(-12, -55), position + Vector2(12, -55),
-		position + Vector2(20, -38), position + Vector2(22, 38)
-	]), Color("#526e5d"))
-	draw_rect(Rect2(position + Vector2(-19, -15), Vector2(38, 11)), Color("#78977a"))
-	draw_rect(Rect2(position + Vector2(-25, 37), Vector2(50, 9)), Color("#9a8b64"))
-	draw_circle(position + Vector2(0, -58), 11.0, Color("#b3f0d7") if not discovered else Color("#f0d28a"))
-	draw_circle(position + Vector2(0, -58), 5.0, Color("#f4ffdf"))
-
-
-func _draw_field_station() -> void:
-	draw_rect(Rect2(Vector2(805, 544), Vector2(232, 114)), Color("#342a1e"))
-	draw_rect(Rect2(Vector2(816, 552), Vector2(210, 98)), Color("#8f6941"))
-	draw_colored_polygon(PackedVector2Array([
-		Vector2(790, 558), Vector2(922, 486), Vector2(1054, 558),
-		Vector2(1038, 574), Vector2(922, 516), Vector2(806, 574)
-	]), Color("#4a5f45"))
-	draw_rect(Rect2(Vector2(842, 577), Vector2(48, 73)), Color("#503a2a"))
-	draw_rect(Rect2(Vector2(849, 584), Vector2(34, 66)), Color("#b18a57"))
-	draw_rect(Rect2(Vector2(924, 576), Vector2(67, 45)), Color("#445b4a"))
-	draw_rect(Rect2(Vector2(933, 584), Vector2(50, 37)), Color("#edc88a"))
-	draw_rect(Rect2(Vector2(808, 660), Vector2(228, 7)), Color("#c29a62"))
-	for post in range(6):
-		var x: float = 795.0 + post * 44.0
-		draw_line(Vector2(x, 650), Vector2(x, 684), Color("#9c845b"), 5.0, true)
-	draw_line(Vector2(795, 664), Vector2(1015, 664), Color("#c1a06b"), 4.0, true)
-	draw_circle(CAMPKEEPER_POSITION + Vector2(0, 24), 18.0, Color("#10271e", 0.55))
-	draw_rect(Rect2(CAMPKEEPER_POSITION + Vector2(-13, -2), Vector2(26, 40)), Color("#bd8752"))
-	draw_rect(Rect2(CAMPKEEPER_POSITION + Vector2(-14, 14), Vector2(28, 7)), Color("#557e60"))
-	draw_circle(CAMPKEEPER_POSITION + Vector2(0, -16), 14.0, Color("#e8bb91"))
-	draw_arc(CAMPKEEPER_POSITION + Vector2(0, -18), 14.0, PI, TAU, 22, Color("#4d3626"), 5.0, true)
-	draw_rect(Rect2(CAMPKEEPER_POSITION + Vector2(-15, -31), Vector2(30, 7)), Color("#45664b"))
+func _player_world_point() -> Vector2:
+	return Vector2(player.position.x, player.position.z)
 
 
 func _load_or_create_profile() -> void:
@@ -471,12 +256,12 @@ func _load_or_create_profile() -> void:
 		next_instance_index = maxi(1, int(profile.get("next_instance_index", 1)))
 		var saved_x: float = float(profile.get("player_x", 920.0))
 		var saved_y: float = float(profile.get("player_y", 730.0))
-		player.position = Vector2(clampf(saved_x, 30.0, WORLD_WIDTH - 30.0), clampf(saved_y, 30.0, WORLD_HEIGHT - 30.0))
+		player.position = Vector3(clampf(saved_x, 30.0, WORLD_WIDTH - 30.0), 0.0, clampf(saved_y, 30.0, WORLD_HEIGHT - 30.0))
 		if team.get_active_creature().is_empty():
 			_add_starter_if_needed()
 		status_message = _tr("Welcome back, %s. Your progress was restored.") % player_name
 	else:
-		player.position = Vector2(920.0, 730.0)
+		player.position = Vector3(920.0, 0.0, 730.0)
 		credits = 0
 		inventory_service.add(FIELD_TONIC_ID, 3)
 		inventory_service.add(BOND_SEED_ID, 2)
@@ -984,7 +769,7 @@ func _start_random_encounter() -> void:
 		battle_session = null
 		return
 
-	player.velocity = Vector2.ZERO
+	player.velocity = Vector3.ZERO
 	player.set_physics_process(false)
 	distance_since_encounter = 0.0
 	battle_panel.visible = true
@@ -1205,7 +990,7 @@ func _finish_battle(outcome: String) -> void:
 	battle_session = null
 	capture_bonus = 0
 	player.set_physics_process(true)
-	last_player_position = player.position
+	last_player_position = _player_world_point()
 	distance_since_encounter = 0.0
 	_save_game()
 	_refresh_hud()
@@ -1536,7 +1321,7 @@ func _save_game() -> void:
 		"player_name": player_name,
 		"location": current_location,
 		"player_x": player.position.x,
-		"player_y": player.position.y,
+		"player_y": player.position.z,
 		"encounter_count": encounter_count,
 		"next_instance_index": next_instance_index,
 		"credits": credits,
@@ -1594,7 +1379,7 @@ func _nearest_beacon_id() -> String:
 		var beacon_id: String = str(beacon["id"])
 		if echo_beacon_service.is_discovered(beacon_id):
 			continue
-		var distance: float = player.position.distance_to(beacon["position"])
+		var distance: float = _player_world_point().distance_to(beacon["position"])
 		if distance <= best_distance:
 			best_distance = distance
 			best_id = beacon_id
@@ -1629,7 +1414,8 @@ func _interact_echo_beacon(beacon_id: String) -> void:
 		credits += 100
 		inventory_service.add(FIELD_TONIC_ID, 2)
 		status_message += "\n" + _tr("All three beacons are singing again! Nara's reward: +100 credits and 2 tonics.")
-	queue_redraw()
+	if is_instance_valid(world_builder):
+		world_builder.set_discovered_beacons(echo_beacon_service.discovered_ids)
 	_refresh_hud()
 	_refresh_journal()
 	_refresh_inventory()

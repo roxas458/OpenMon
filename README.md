@@ -66,9 +66,9 @@ OpenMon/
 
 ## Current status
 
-**Phase:** 0.7.0 Into 3D / local pre-alpha.
+**Phase:** 0.8.0 Creatures Awakened / local pre-alpha.
 
-The 0.7.0 engine update replaces the 2D world and player with a third-person 3D scene, a CharacterBody3D explorer, a mouse-orbit camera, procedural low-poly forests, water, beacons, refuges and marsh boardwalks. The active companion follows the player; wild encounters and battle portraits now use animated 3D creature models. Existing version-3 saves are converted from the previous map coordinates and remain compatible. This is still a local single-player pre-alpha; online co-op, complete authored creature models and audio are not implemented. See [docs/OPENMON_0.7.0.md](docs/OPENMON_0.7.0.md).
+The 0.7.0 engine update replaces the 2D world and player with a third-person 3D scene, a CharacterBody3D explorer, a mouse-orbit camera, procedural low-poly forests, water, beacons, refuges and marsh boardwalks. The active companion follows the player; wild encounters and battle portraits now use animated 3D creature models. Existing version-3 saves are converted from the previous map coordinates and remain compatible. This is still a local single-player pre-alpha; online co-op, complete authored creature models and audio are not implemented. See [docs/OPENMON_0.8.0.md](docs/OPENMON_0.7.0.md).
 
 ## Getting started
 
@@ -86,6 +86,7 @@ godot --headless --path godot --script res://tests/test_openmon_040.gd
 godot --headless --path godot --script res://tests/test_openmon_050.gd
 godot --headless --path godot --script res://tests/test_openmon_060.gd
 godot --headless --path godot --script res://tests/test_openmon_070.gd
+godot --headless --path godot --script res://tests/test_openmon_080.gd
 godot --headless --path godot --script res://tests/test_battle_rules.gd
 ```
 
@@ -97,7 +98,7 @@ No Rust toolchain is needed for the initial Godot prototype.
 
 You do not need Godot on your computer to get a playable build. Open the repository's **Actions** tab, choose **Build OpenMon**, press **Run workflow**, and select `all`, `windows`, or `linux`. Download the ZIP from the completed run's **Artifacts** section.
 
-The workflow is manual-only. It downloads the official Godot 4.8 editor and matching export templates on GitHub's runner, validates the portable JSON content and mirrors, runs the gameplay and settings regression tests, then exports standalone Windows x64 and/or Linux x64 builds. The exported game includes its runtime; installing Godot or the editor is not required to play.
+The workflow is manual-only. It downloads the official Godot 4.8 editor and matching export templates on GitHub's runner, validates the portable JSON content and mirrors, runs the gameplay, settings, species-catalogue and battle-stage regression tests, then exports standalone Windows x64 and/or Linux x64 builds. The exported game includes its runtime; installing Godot or the editor is not required to play.
 
 See [docs/BUILDING.md](docs/BUILDING.md) for details. The first Actions run is still required to verify the build end to end.
 

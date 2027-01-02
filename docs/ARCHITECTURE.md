@@ -106,3 +106,10 @@ RegionAccessService owns the pure rules for mapping a world coordinate to a name
 ## 3D engine adapter — 0.7.0
 
 The Godot presentation layer now uses Node3D for the main world and CharacterBody3D for the explorer. world_builder.gd creates the environment as MeshInstance3D objects, lights and collision bodies. The engine-independent region access, battle, creature, quest, inventory and save services retain their plain-data interfaces. A conversion adapter maps legacy 2D map coordinates (X/Y) to 3D world coordinates (X/Z) in metres, so the version-3 player profile remains portable.
+
+
+## 3D creature presentation (0.8.0)
+
+`godot/scripts/world/creature_model_factory.gd` is the single source for the 16 original creature silhouettes and palettes. It assembles lightweight low-poly mesh parts and provides a shared AnimationPlayer rig with idle, walk, attack, hit and faint states. The overworld follower, visible wild encounter, 3D preview and battle scene all use this catalogue.
+
+`godot/scenes/battle_stage.tscn` is rendered inside its own SubViewport and owns a separate World3D, arena, camera and environment. The battle domain remains in `scripts/domain/battle`; the stage only reacts to already-resolved actions and never decides damage, turn order, capture chances or rewards.

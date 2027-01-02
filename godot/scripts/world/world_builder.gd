@@ -3,6 +3,8 @@ extends Node3D
 ## Procedural low-poly 3D world for OpenMon. Geometry is generated at runtime,
 ## keeping the project self-contained and friendly to desktop/mobile hardware.
 
+const CreatureModelFactory = preload("res://scripts/world/creature_model_factory.gd")
+
 const WORLD_WIDTH: float = 5200.0
 const WORLD_DEPTH: float = 1500.0
 const CAMPKEEPER := Vector2(920.0, 750.0)
@@ -18,6 +20,7 @@ var _encounter_root: Node3D
 var _companion_root: Node3D
 var _companion_instance_id: String = ""
 var _companion_phase: float = 0.0
+var _companion_was_moving: bool = false
 var _materials: Dictionary = {}
 
 
@@ -64,32 +67,28 @@ func set_companion(creature: Dictionary) -> void:
 	_companion_root.name = "FollowingCompanion"
 	add_child(_companion_root)
 	_companion_instance_id = instance_id
-	var elements: Array = creature.get("elements", [])
-	var element: String = str(elements[0]) if not elements.is_empty() else "grove"
-	var base := _element_color(element)
-	var body := _material(base)
-	var shade := _material(base.darkened(0.30))
-	var glow := _material(base.lightened(0.42), 0.48, 0.0, true)
-	_add_sphere(_companion_root, 0.34, shade, Vector3(0.0, 0.42, 0.0), Vector3(1.0, 0.78, 1.15))
-	_add_sphere(_companion_root, 0.30, body, Vector3(0.0, 0.48, 0.03), Vector3(1.0, 0.78, 1.05))
-	_add_sphere(_companion_root, 0.22, body, Vector3(0.0, 0.77, 0.20))
-	_add_sphere(_companion_root, 0.065, _material(Color("#f7f3df")), Vector3(-0.09, 0.79, 0.39))
-	_add_sphere(_companion_root, 0.065, _material(Color("#f7f3df")), Vector3(0.09, 0.79, 0.39))
-	_add_sphere(_companion_root, 0.028, _material(Color("#172622")), Vector3(-0.08, 0.79, 0.45))
-	_add_sphere(_companion_root, 0.028, _material(Color("#172622")), Vector3(0.10, 0.79, 0.45))
-	_add_sphere(_companion_root, 0.13, glow, Vector3(0.0, 1.02, -0.02))
-	_add_sphere(_companion_root, 0.16, shade, Vector3(0.0, 0.30, -0.42), Vector3(0.65, 0.65, 1.8))
+	var creature_model := CreatureModelFactory.create_model(str(creature.get("species_id","")),creature.get("elements",[]))
+	creature_model.name = "CreatureModel"
+	creature_model.scale = Vector3.ONE*0.62
+	_companion_root.add_child(creature_model)
+	CreatureModelFactory.play_model(creature_model,"idle")
 
 
 func update_companion(player_position: Vector3, player_basis: Basis, delta: float) -> void:
 	if not is_instance_valid(_companion_root):
 		return
 	_companion_phase += delta * 3.4
-	var target: Vector3 = player_position + player_basis * Vector3(0.0, 0.0, -1.35)
+	var target: Vector3 = player_position + player_basis * Vector3(0.0,0.0,-1.35)
 	target.y = 0.0
-	_companion_root.global_position = _companion_root.global_position.lerp(target, clampf(delta * 5.0, 0.0, 1.0))
-	_companion_root.position.y = absf(sin(_companion_phase)) * 0.10
-	_companion_root.global_rotation.y = atan2(player_basis.z.x, player_basis.z.z)
+	var previous_position := _companion_root.global_position
+	_companion_root.global_position = _companion_root.global_position.lerp(target,clampf(delta*5.0,0.0,1.0))
+	_companion_root.position.y = absf(sin(_companion_phase))*0.10
+	_companion_root.global_rotation.y = atan2(player_basis.z.x,player_basis.z.z)
+	var is_moving := previous_position.distance_to(_companion_root.global_position)>0.012
+	if is_moving != _companion_was_moving:
+		var model := _companion_root.get_node_or_null("CreatureModel") as Node3D
+		CreatureModelFactory.play_model(model,"walk" if is_moving else "idle")
+		_companion_was_moving = is_moving
 
 
 func set_companion_visible(visible: bool) -> void:
@@ -103,20 +102,11 @@ func spawn_encounter_creature(species: Dictionary, world_position: Vector3) -> v
 	_encounter_root.name = "WildCreature"
 	_encounter_root.position = world_position
 	add_child(_encounter_root)
-	var elements: Array = species.get("elements", [])
-	var element: String = str(elements[0]) if not elements.is_empty() else "grove"
-	var color: Color = _element_color(element)
-	var body_material := _material(color)
-	var dark_material := _material(color.darkened(0.28))
-	var light_material := _material(color.lightened(0.38), 0.55, 0.0, true)
-	_add_sphere(_encounter_root, 0.72, dark_material, Vector3(0.0, 0.75, 0.0), Vector3(1.0, 0.88, 0.78))
-	_add_sphere(_encounter_root, 0.60, body_material, Vector3(0.0, 0.85, 0.05), Vector3(1.0, 0.82, 0.82))
-	_add_sphere(_encounter_root, 0.18, light_material, Vector3(-0.32, 1.33, -0.05))
-	_add_sphere(_encounter_root, 0.18, light_material, Vector3(0.32, 1.33, -0.05))
-	_add_sphere(_encounter_root, 0.075, _material(Color("#f7f4df")), Vector3(-0.22, 0.94, 0.51))
-	_add_sphere(_encounter_root, 0.075, _material(Color("#f7f4df")), Vector3(0.22, 0.94, 0.51))
-	_add_sphere(_encounter_root, 0.035, _material(Color("#1b2926")), Vector3(-0.20, 0.94, 0.57))
-	_add_sphere(_encounter_root, 0.035, _material(Color("#1b2926")), Vector3(0.24, 0.94, 0.57))
+	var creature_model := CreatureModelFactory.create_model(str(species.get("id","")),species.get("elements",[]))
+	creature_model.name = "CreatureModel"
+	creature_model.scale = Vector3.ONE*1.08
+	_encounter_root.add_child(creature_model)
+	CreatureModelFactory.play_model(creature_model,"idle")
 
 
 func clear_encounter_creature() -> void:

@@ -13,12 +13,12 @@ const BattleSessionScript = preload("res://scripts/domain/battle/battle_session.
 const SaveServiceScript = preload("res://scripts/infrastructure/save_service.gd")
 const QuestServiceScript = preload("res://scripts/domain/progression/quest_service.gd")
 const InventoryServiceScript = preload("res://scripts/domain/inventory/inventory_service.gd")
-const CreaturePortraitScript = preload("res://scripts/ui/creature_portrait.gd")
 const LocalizationScript = preload("res://scripts/ui/localization.gd")
 const SettingsServiceScript = preload("res://scripts/infrastructure/settings_service.gd")
 const EchoBeaconServiceScript = preload("res://scripts/domain/progression/echo_beacon_service.gd")
 const EvolutionServiceScript = preload("res://scripts/domain/creatures/evolution_service.gd")
 const WorldBuilderScript = preload("res://scripts/world/world_builder.gd")
+const BattleStageScene = preload("res://scenes/battle_stage.tscn")
 const RegionAccessServiceScript = preload("res://scripts/domain/world/region_access_service.gd")
 const MenuBackdropScript = preload("res://scripts/ui/menu_backdrop.gd")
 const OpenMonTheme = preload("res://ui/openmon_theme.tres")
@@ -41,6 +41,8 @@ const BOND_SEED_COST: int = 25
 @onready var player: CharacterBody3D = $Player
 
 var world_builder
+var battle_stage: Node3D
+var battle_viewport_container: SubViewportContainer
 var repository
 var team
 var encounter_service
@@ -368,49 +370,50 @@ func _build_ui() -> void:
 	context_hint_label.visible = false
 	bottom_box.add_child(context_hint_label)
 
+	battle_viewport_container = SubViewportContainer.new()
+	battle_viewport_container.name = "BattleViewportContainer"
+	battle_viewport_container.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	battle_viewport_container.stretch = true
+	battle_viewport_container.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	battle_viewport_container.z_index = 18
+	battle_viewport_container.visible = false
+	root.add_child(battle_viewport_container)
+	var battle_viewport := SubViewport.new()
+	battle_viewport.size = Vector2i(1280,720)
+	battle_viewport.own_world_3d = true
+	battle_viewport.render_target_update_mode = SubViewport.UPDATE_WHEN_VISIBLE
+	battle_viewport_container.add_child(battle_viewport)
+	battle_stage = BattleStageScene.instantiate() as Node3D
+	battle_viewport.add_child(battle_stage)
+
 	battle_panel = _make_panel()
 	battle_panel.anchor_left = 0.5
-	battle_panel.anchor_top = 0.5
+	battle_panel.anchor_top = 1.0
 	battle_panel.anchor_right = 0.5
-	battle_panel.anchor_bottom = 0.5
-	battle_panel.offset_left = -340
-	battle_panel.offset_top = -235
-	battle_panel.offset_right = 340
-	battle_panel.offset_bottom = 235
+	battle_panel.anchor_bottom = 1.0
+	battle_panel.offset_left = -500
+	battle_panel.offset_top = -320
+	battle_panel.offset_right = 500
+	battle_panel.offset_bottom = -12
 	battle_panel.visible = false
 	battle_panel.z_index = 20
 	root.add_child(battle_panel)
 
 	var battle_box := VBoxContainer.new()
-	battle_box.add_theme_constant_override("separation", 8)
+	battle_box.add_theme_constant_override("separation", 5)
 	battle_panel.add_child(battle_box)
-	battle_title = _make_label(_tr("A wild creature appeared!"), 20, Color(0.90, 0.93, 0.82))
+	battle_title = _make_label(_tr("A wild creature appeared!"),20,Color(0.90,0.93,0.82))
 	battle_box.add_child(battle_title)
-
-	var portrait_row := HBoxContainer.new()
-	portrait_row.alignment = BoxContainer.ALIGNMENT_CENTER
-	portrait_row.add_theme_constant_override("separation", 18)
-	battle_box.add_child(portrait_row)
-	player_portrait = Control.new()
-	player_portrait.set_script(CreaturePortraitScript)
-	player_portrait.custom_minimum_size = Vector2(285, 145)
-	portrait_row.add_child(player_portrait)
-	wild_portrait = Control.new()
-	wild_portrait.set_script(CreaturePortraitScript)
-	wild_portrait.custom_minimum_size = Vector2(285, 145)
-	portrait_row.add_child(wild_portrait)
-
-	battle_status_label = _make_label("", 13, Color(0.68, 0.84, 0.75))
+	battle_status_label = _make_label("",13,Color(0.68,0.84,0.75))
 	battle_box.add_child(battle_status_label)
-	battle_log_label = _make_label(_tr("Choose your action."), 13, Color(0.88, 0.88, 0.82))
+	battle_log_label = _make_label(_tr("Choose your action."),13,Color(0.88,0.88,0.82))
 	battle_log_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	battle_box.add_child(battle_log_label)
-
 	battle_move_container = HBoxContainer.new()
-	battle_move_container.add_theme_constant_override("separation", 6)
+	battle_move_container.add_theme_constant_override("separation",6)
 	battle_box.add_child(battle_move_container)
 	battle_action_container = HBoxContainer.new()
-	battle_action_container.add_theme_constant_override("separation", 6)
+	battle_action_container.add_theme_constant_override("separation",6)
 	battle_box.add_child(battle_action_container)
 
 	journal_panel = _make_panel()
@@ -776,8 +779,12 @@ func _start_random_encounter() -> void:
 	player.set_physics_process(false)
 	distance_since_encounter = 0.0
 	battle_panel.visible = true
+	battle_viewport_container.visible = true
+	for panel in hud_panels:
+		panel.visible = false
 	world_builder.set_companion_visible(false)
-	world_builder.spawn_encounter_creature(species, player.global_position + player.global_transform.basis * Vector3(0.0, 0.0, 2.6))
+	if is_instance_valid(battle_stage):
+		battle_stage.present(battle_session.player,battle_session.wild)
 	battle_log_label.text = _tr("A wild %s appeared! Choose a move or try to befriend it.") % _content_name(species)
 	_refresh_battle_ui()
 	_refresh_hud()
@@ -791,8 +798,8 @@ func _refresh_battle_ui() -> void:
 		_creature_display_name(battle_session.wild),
 		int(battle_session.wild.get("level", 1))
 	]
-	player_portrait.call("set_creature", battle_session.player)
-	wild_portrait.call("set_creature", battle_session.wild)
+	if is_instance_valid(battle_stage):
+		battle_stage.sync_combatants(battle_session.player,battle_session.wild)
 	var wild_max: int = int(battle_session.wild.get("stats", {}).get("health", 1))
 	var player_max: int = int(battle_session.player.get("stats", {}).get("health", 1))
 	battle_status_label.text = _tr("Wild HP %d/%d     |     %s HP %d/%d") % [
@@ -853,6 +860,8 @@ func _on_player_move(move_id: String) -> void:
 		return
 
 	battle_log_label.text = _format_battle_action(action)
+	if is_instance_valid(battle_stage):
+		battle_stage.play_action(action)
 	team.update_creature(battle_session.player)
 	if battle_session.status == "won":
 		_finish_battle("won")
@@ -906,6 +915,8 @@ func _on_switch_pressed() -> void:
 	if is_instance_valid(world_builder):
 		world_builder.set_companion(team.get_active_creature())
 	battle_session.set_player_creature(team.get_active_creature())
+	if is_instance_valid(battle_stage):
+		battle_stage.sync_combatants(battle_session.player,battle_session.wild)
 	battle_log_label.text = _tr("You sent out %s. The wild creature gets a turn!") % _creature_display_name(battle_session.player)
 	_run_wild_turn()
 
@@ -924,6 +935,8 @@ func _run_wild_turn() -> void:
 	team.update_creature(battle_session.player)
 	if action.get("ok", false):
 		battle_log_label.text = _format_battle_action(action)
+		if is_instance_valid(battle_stage):
+			battle_stage.play_action(action)
 	if battle_session.status == "player_fainted":
 		_handle_player_fainted()
 	elif battle_session.status == "lost":
@@ -944,6 +957,8 @@ func _handle_player_fainted() -> void:
 
 	team.set_active(str(next_creature.get("instance_id", "")))
 	battle_session.set_player_creature(team.get_active_creature())
+	if is_instance_valid(battle_stage):
+		battle_stage.sync_combatants(battle_session.player,battle_session.wild)
 	battle_log_label.text = _tr("%s is exhausted. Go, %s!") % [fainted_name, _creature_display_name(battle_session.player)]
 	_save_game()
 	_refresh_battle_ui()
@@ -994,6 +1009,11 @@ func _finish_battle(outcome: String) -> void:
 		status_message = _tr("Your team is exhausted. Use Rest before exploring again.")
 
 	battle_panel.visible = false
+	battle_viewport_container.visible = false
+	for panel in hud_panels:
+		panel.visible = true
+	if is_instance_valid(battle_stage):
+		battle_stage.clear_stage()
 	if is_instance_valid(world_builder):
 		world_builder.clear_encounter_creature()
 		world_builder.set_companion(team.get_active_creature())

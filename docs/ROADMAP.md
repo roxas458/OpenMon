@@ -131,6 +131,21 @@ No automatic GitHub Actions build workflow is planned. Validation and builds are
 - [x] Replace flat creature portraits with animated 3D SubViewport previews.
 - [x] Keep the existing battle, quest, evolution, inventory and save-domain systems.
 - [x] Convert legacy map coordinates to a compact metre-scale 3D world without changing save version 3.
-- [ ] Replace procedural models with authored, species-specific low-poly models and full animation rigs.
-- [ ] Add 3D battle arena staging, camera presets, original audio and controller camera support.
-- [ ] Implement online co-op and shared-world authority after the single-player 3D loop is stable.
+- [x] Add an individual low-poly silhouette and palette for each of the 16 original species.
+- [x] Add shared AnimationPlayer rigs with idle, walk, attack, hit and faint states.
+- [x] Reuse the same catalogue in exploration followers, wild encounters, previews and battles.
+- [x] Move encounters to a separate 3D battle scene with its own SubViewport, World3D, arena and camera.
+- [x] Add arena staging, hit/miss feedback and regression smoke coverage for the catalogue and battle scene.
+- [ ] Replace the generated mesh catalogue with externally authored rigged assets when an original art pipeline is ready.
+- [ ] Add original audio, controller remapping and accessibility options.
+- [ ] Implement online co-op only after the single-player 3D loop is validated on real builds.
+
+## 0.8.0 — Creatures Awakened
+
+- [x] Build recognisable individual mesh silhouettes and palettes for all 16 original species.
+- [x] Add reusable creature animation states: idle, walk, attack, hit and faint.
+- [x] Share creature models across overworld companions, wild encounters, 3D previews and battle combatants.
+- [x] Add a dedicated battle scene with its own SubViewport, camera, environment, arena geometry and action feedback.
+- [x] Keep battles and progression local; no networking or multiplayer assumptions are introduced.
+- [ ] Validate imports, gameplay and performance in Godot 4.8 on Windows and Linux via a manual build.
+- [ ] Plan authored Blender/GLB assets only after the generated species catalogue and combat camera are stable.

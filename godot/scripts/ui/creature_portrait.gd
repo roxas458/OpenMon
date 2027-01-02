@@ -1,6 +1,7 @@
 extends Control
 
 const LocalizationScript = preload("res://scripts/ui/localization.gd")
+const CreatureModelFactory = preload("res://scripts/world/creature_model_factory.gd")
 
 ## Animated low-poly creature preview rendered by a dedicated 3D SubViewport.
 
@@ -22,7 +23,7 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	if is_instance_valid(_model_root):
-		_model_root.rotation.y += delta * 0.42
+		_model_root.rotation.y += delta * 0.24
 
 
 func set_creature(creature: Dictionary) -> void:
@@ -123,37 +124,11 @@ func _rebuild_model() -> void:
 	_model_root.position.y = 0.12
 	_scene_root.add_child(_model_root)
 
-	var palette: Array[Color] = _element_palette(element)
-	var dark: Color = palette[0]
-	var base: Color = palette[1]
-	var light: Color = palette[2]
-	_add_sphere(0.56, dark, Vector3(0.0, 0.66, 0.0), Vector3(1.0, 0.78, 0.9))
-	_add_sphere(0.48, base, Vector3(0.0, 0.73, 0.06), Vector3(1.0, 0.82, 0.88))
-	_add_sphere(0.30, base.lightened(0.08), Vector3(0.0, 1.02, 0.13))
-	_add_sphere(0.075, Color("#f7f3df"), Vector3(-0.15, 1.02, 0.39))
-	_add_sphere(0.075, Color("#f7f3df"), Vector3(0.15, 1.02, 0.39))
-	_add_sphere(0.035, Color("#192520"), Vector3(-0.13, 1.02, 0.45))
-	_add_sphere(0.035, Color("#192520"), Vector3(0.17, 1.02, 0.45))
-	_add_sphere(0.13, light, Vector3(0.0, 1.32, 0.0))
-	match element:
-		"grove":
-			_add_cone(0.19, 0.62, light, Vector3(-0.22, 1.45, 0.0))
-			_add_cone(0.19, 0.62, light, Vector3(0.22, 1.45, 0.0))
-		"stone":
-			_add_cone(0.22, 0.52, light, Vector3(-0.28, 1.30, 0.02))
-			_add_cone(0.22, 0.52, light, Vector3(0.28, 1.30, 0.02))
-			_add_box(Vector3(0.16, 0.42, 0.16), dark, Vector3(0.0, 1.50, -0.02))
-		"wind":
-			_add_box(Vector3(0.14, 0.10, 0.88), light, Vector3(-0.60, 0.86, -0.02))
-			_add_box(Vector3(0.14, 0.10, 0.88), light, Vector3(0.60, 0.86, -0.02))
-		"tide":
-			_add_sphere(0.18, light, Vector3(-0.45, 0.78, 0.0), Vector3(0.65, 0.4, 1.25))
-			_add_sphere(0.18, light, Vector3(0.45, 0.78, 0.0), Vector3(0.65, 0.4, 1.25))
-		"ember":
-			_add_cone(0.28, 0.75, light, Vector3(0.38, 0.92, -0.42))
-			_add_cone(0.19, 0.48, base, Vector3(0.44, 0.75, -0.60))
-		_:
-			_add_cone(0.18, 0.55, light, Vector3(0.0, 1.44, 0.0))
+	_model_root = CreatureModelFactory.create_model(str(_creature_data.get("species_id","")),_creature_data.get("elements",[element]))
+	_model_root.position.y = 0.12
+	_scene_root.add_child(_model_root)
+	_model_root.scale = Vector3.ONE*0.90
+	CreatureModelFactory.play_model(_model_root,"idle")
 
 
 func _element_palette(value: String) -> Array[Color]:

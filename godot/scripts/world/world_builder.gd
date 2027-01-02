@@ -5,7 +5,7 @@ extends Node3D
 
 const WORLD_WIDTH: float = 5200.0
 const WORLD_DEPTH: float = 1500.0
-const CAMPKEEPER := Vector2(920.0, 600.0)
+const CAMPKEEPER := Vector2(920.0, 750.0)
 const FENKEEPER := Vector2(4590.0, 770.0)
 const BEACONS := [
 	{"id":"westroot","position":Vector2(560.0,480.0)},
@@ -317,7 +317,7 @@ func _create_fenkeeper_station() -> void:
 	_add_box(self, Vector3(2.65, 0.32, 1.95), _materials["marsh_light"], _map_point(FENKEEPER) + Vector3(0.0, 2.08, 0.0))
 	_add_box(self, Vector3(0.5, 1.4, 0.12), _materials["bark"], _map_point(FENKEEPER) + Vector3(0.0, 0.7, 0.85))
 	_add_sphere(self, 0.19, _material(Color("#e9cb83"), 0.4, 0.0, true), _map_point(FENKEEPER) + Vector3(0.0, 2.5, 0.95))
-	_create_npc(_map_point(FENKEEPER), _materials["teal"], _materials["bark_light"])
+	_create_npc(_map_point(FENKEEPER + Vector2(0.0, 150.0)), _materials["teal"], _materials["bark_light"])
 	var lantern := OmniLight3D.new()
 	lantern.position = _map_point(FENKEEPER) + Vector3(0.0, 2.5, 0.95)
 	lantern.light_color = Color("#f1c97e")

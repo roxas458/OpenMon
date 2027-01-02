@@ -31,7 +31,7 @@ const ECHO_BEACONS = [
 	{"id": "fernlight", "position": Vector2(3200.0, 410.0), "name": "Fernlight Beacon"}
 ]
 
-const CAMPKEEPER_POSITION: Vector2 = Vector2(920.0, 600.0)
+const CAMPKEEPER_POSITION: Vector2 = Vector2(920.0, 750.0)
 const FENKEEPER_POSITION: Vector2 = Vector2(4590.0, 770.0)
 const FIELD_TONIC_ID: String = "item.field_tonic"
 const BOND_SEED_ID: String = "item.bond_seed"
@@ -1540,6 +1540,7 @@ func _open_settings() -> void:
 	if settings_panel == null or battle_session != null:
 		return
 	settings_panel.visible = true
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	player.set_physics_process(false)
 
 
@@ -1558,6 +1559,7 @@ func _set_game_hud_visible(visible: bool) -> void:
 
 
 func _show_title_screen() -> void:
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	if starter_panel != null:
 		starter_panel.visible = false
 	if title_panel != null:

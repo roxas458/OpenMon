@@ -87,3 +87,10 @@ Moonfen Marsh is a third connected region beyond Fernwood Trail. Its causeway re
 The region introduces Bogbud, Lanternay and Mirehorn, with Bogbud able to awaken into Gloamroot at level 10. Four new moves expand Tide, Grove, Ember and Stone tactics. Nara's follow-up chain asks the player to map the marsh, record local encounters and help a Bogbud reach its evolved form. Yara's refuge offers a full-team rest for 25 credits. This is a paid convenience, not a progression requirement.
 
 All content remains data-driven. Region thresholds and encounter-table selection live in a small domain service, while the Godot client owns movement, map illustration and interaction presentation. Existing version-3 saves remain valid; players can reach the new area without a save migration.
+
+
+## Third-person 3D direction — 0.7.0
+
+OpenMon now uses a third-person 3D camera and a compact low-poly world. The player moves relative to the camera, turns toward travel direction and can orbit the camera while holding the right mouse button. The active creature follows as a visible companion. Wild encounters place a 3D creature in front of the player, while turn-based battle logic remains intact and creature windows render preview models in separate 3D SubViewports.
+
+The connected world is built from runtime-generated primitive meshes so the first 3D pass needs no downloaded asset packs. Grove Edge, Fernwood Trail and Moonfen Marsh retain their map coordinates and progression gates, but coordinates are converted from the previous 2D map scale to metres. The save format stays at version 3. This release is a technical 3D foundation: the current models are procedural prototypes, not finished species-specific art or rigged animation sets.

@@ -44,6 +44,7 @@ OpenMon/
 ├── .github/
 │   └── workflows/build.yml # Manual desktop build on GitHub Actions
 ├── docs/
+│   ├── OPENMON_0.7.0.md
 │   ├── OPENMON_0.6.0.md
 │   ├── OPENMON_0.5.0.md
 │   ├── ARCHITECTURE.md
@@ -65,9 +66,9 @@ OpenMon/
 
 ## Current status
 
-**Phase:** 0.6.0 Moonfen / local pre-alpha.
+**Phase:** 0.7.0 Into 3D / local pre-alpha.
 
-The 0.6.0 content update opens Moonfen Marsh after the three resonance beacons are restored and Nara records the first companion evolution. The new region adds four original species, a new Bogbud evolution, four moves, a three-step field assignment and Yara’s paid team-rest station. Existing version-3 saves remain compatible. The game is still local single-player; online co-op, shared battles and trading are not implemented. See [docs/OPENMON_0.6.0.md](docs/OPENMON_0.6.0.md).
+The 0.7.0 engine update replaces the 2D world and player with a third-person 3D scene, a CharacterBody3D explorer, a mouse-orbit camera, procedural low-poly forests, water, beacons, refuges and marsh boardwalks. The active companion follows the player; wild encounters and battle portraits now use animated 3D creature models. Existing version-3 saves are converted from the previous map coordinates and remain compatible. This is still a local single-player pre-alpha; online co-op, complete authored creature models and audio are not implemented. See [docs/OPENMON_0.7.0.md](docs/OPENMON_0.7.0.md).
 
 ## Getting started
 
@@ -84,6 +85,7 @@ godot --headless --path godot --script res://tests/test_openmon_030.gd
 godot --headless --path godot --script res://tests/test_openmon_040.gd
 godot --headless --path godot --script res://tests/test_openmon_050.gd
 godot --headless --path godot --script res://tests/test_openmon_060.gd
+godot --headless --path godot --script res://tests/test_openmon_070.gd
 godot --headless --path godot --script res://tests/test_battle_rules.gd
 ```
 

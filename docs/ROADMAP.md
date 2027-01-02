@@ -119,3 +119,18 @@ No automatic GitHub Actions build workflow is planned. Validation and builds are
 - [ ] Replace procedural character and creature art with finished sprite sheets and animation sets.
 - [ ] Add original music, ambient audio, battle effects, controller remapping and accessibility options.
 - [ ] Implement online lobby and host-authoritative shared exploration before co-op battles.
+
+
+## 0.7.0 — Into 3D
+
+- [x] Replace the 2D main/player scene with Node3D and CharacterBody3D.
+- [x] Add an orbitable third-person Camera3D controlled by holding the right mouse button.
+- [x] Build the connected woodland, trail and Moonfen environments from reusable 3D primitives.
+- [x] Add real 3D explorer geometry, walking animation and collision.
+- [x] Add a low-poly companion follower and visible 3D wild encounter models.
+- [x] Replace flat creature portraits with animated 3D SubViewport previews.
+- [x] Keep the existing battle, quest, evolution, inventory and save-domain systems.
+- [x] Convert legacy map coordinates to a compact metre-scale 3D world without changing save version 3.
+- [ ] Replace procedural models with authored, species-specific low-poly models and full animation rigs.
+- [ ] Add 3D battle arena staging, camera presets, original audio and controller camera support.
+- [ ] Implement online co-op and shared-world authority after the single-player 3D loop is stable.

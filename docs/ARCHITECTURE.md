@@ -101,3 +101,8 @@ The first vertical slice should implement only the minimum necessary modules. Do
 ## Regional access and world routing — 0.6.0
 
 RegionAccessService owns the pure rules for mapping a world coordinate to a named region, deciding whether Moonfen is accessible, and selecting the encounter table for that region. Access requires all three beacon discoveries plus completion of quest.new_form. The Godot adapter enforces the returned boundary and renders the world; the domain service itself has no scene-tree or rendering dependency.
+
+
+## 3D engine adapter — 0.7.0
+
+The Godot presentation layer now uses Node3D for the main world and CharacterBody3D for the explorer. world_builder.gd creates the environment as MeshInstance3D objects, lights and collision bodies. The engine-independent region access, battle, creature, quest, inventory and save services retain their plain-data interfaces. A conversion adapter maps legacy 2D map coordinates (X/Y) to 3D world coordinates (X/Z) in metres, so the version-3 player profile remains portable.

@@ -130,20 +130,20 @@ func _create_environment() -> void:
 
 func _create_ground() -> void:
 	var ground := PlaneMesh.new()
-	ground.size = Vector2(WORLD_WIDTH, WORLD_DEPTH)
-	_add_mesh(self, ground, _materials["forest"], Vector3(WORLD_WIDTH * 0.5, -0.04, WORLD_DEPTH * 0.5))
+	ground.size = Vector2(WORLD_WIDTH * 0.01, WORLD_DEPTH * 0.01)
+	_add_mesh(self, ground, _materials["forest"], Vector3(WORLD_WIDTH * 0.005, -0.04, WORLD_DEPTH * 0.005))
 
 	var marsh := PlaneMesh.new()
-	marsh.size = Vector2(1340.0, WORLD_DEPTH)
-	_add_mesh(self, marsh, _materials["marsh"], Vector3(4530.0, -0.015, WORLD_DEPTH * 0.5))
+	marsh.size = Vector2(13.4, WORLD_DEPTH * 0.01)
+	_add_mesh(self, marsh, _materials["marsh"], Vector3(45.3, -0.015, WORLD_DEPTH * 0.005))
 
 	var floor_body := StaticBody3D.new()
 	floor_body.name = "WorldFloor"
 	var floor_shape := CollisionShape3D.new()
 	var box_shape := BoxShape3D.new()
-	box_shape.size = Vector3(WORLD_WIDTH, 0.5, WORLD_DEPTH)
+	box_shape.size = Vector3(WORLD_WIDTH * 0.01, 0.5, WORLD_DEPTH * 0.01)
 	floor_shape.shape = box_shape
-	floor_body.position = Vector3(WORLD_WIDTH * 0.5, -0.25, WORLD_DEPTH * 0.5)
+	floor_body.position = Vector3(WORLD_WIDTH * 0.005, -0.25, WORLD_DEPTH * 0.005)
 	floor_body.add_child(floor_shape)
 	add_child(floor_body)
 
@@ -161,12 +161,12 @@ func _create_paths() -> void:
 		var finish: Vector2 = points[index + 1]
 		var delta: Vector2 = finish - start
 		var segment := BoxMesh.new()
-		segment.size = Vector3(8.5, 0.13, delta.length())
-		var instance := _add_mesh(self, segment, _materials["path"], Vector3((start.x + finish.x) * 0.5, 0.045, (start.y + finish.y) * 0.5))
+		segment.size = Vector3(1.16, 0.13, delta.length() * 0.01)
+		var instance := _add_mesh(self, segment, _materials["path"], Vector3((start.x + finish.x) * 0.005, 0.045, (start.y + finish.y) * 0.005))
 		instance.rotation.y = atan2(delta.x, delta.y)
 		var edge := BoxMesh.new()
-		edge.size = Vector3(9.8, 0.08, delta.length() + 0.18)
-		var edge_instance := _add_mesh(self, edge, _materials["path_edge"], Vector3((start.x + finish.x) * 0.5, 0.005, (start.y + finish.y) * 0.5))
+		edge.size = Vector3(1.32, 0.08, delta.length() * 0.01 + 0.018)
+		var edge_instance := _add_mesh(self, edge, _materials["path_edge"], Vector3((start.x + finish.x) * 0.005, 0.005, (start.y + finish.y) * 0.005))
 		edge_instance.rotation.y = atan2(delta.x, delta.y)
 
 
@@ -202,21 +202,21 @@ func _create_moonfen() -> void:
 		var x: float = 3890.0 + float((index * 113) % 1290)
 		var z: float = 35.0 + float((index * 181) % 1420)
 		var angle: float = float(index % 7 - 3) * 0.08
-		reeds.set_instance_transform(index, Transform3D(Basis(Vector3.UP, angle), Vector3(x, 0.42, z)))
+		reeds.set_instance_transform(index, Transform3D(Basis(Vector3.UP, angle), Vector3(x * 0.01, 0.42, z * 0.01)))
 	var reed_instance := MultiMeshInstance3D.new()
 	reed_instance.multimesh = reeds
 	reed_instance.material_override = _materials["leaf"]
 	add_child(reed_instance)
 
 	for index in range(17):
-		var x: float = 3890.0 + float(index) * 76.0
-		var z: float = 744.0 + sin(float(index) * 0.42) * 22.0
+		var x: float = (3890.0 + float(index) * 76.0) * 0.01
+		var z: float = (744.0 + sin(float(index) * 0.42) * 22.0) * 0.01
 		_add_box(self, Vector3(0.95, 0.17, 1.25), _materials["wood"], Vector3(x, 0.12, z))
 		_add_box(self, Vector3(0.95, 0.04, 0.12), _materials["wood_light"], Vector3(x, 0.23, z - 0.46))
 
 
 func _create_tree(position: Vector2, tree_scale: float, variant: int, willow: bool) -> void:
-	var xform := Vector3(position.x, 0.0, position.y)
+	var xform := Vector3(position.x * 0.01, 0.0, position.y * 0.01)
 	var trunk_height: float = (2.5 if willow else 3.1) * tree_scale
 	_add_cylinder(self, 0.24 * tree_scale, trunk_height, _materials["bark"], xform + Vector3(0.0, trunk_height * 0.5, 0.0))
 	if willow:
@@ -233,41 +233,41 @@ func _create_tree(position: Vector2, tree_scale: float, variant: int, willow: bo
 
 
 func _create_water_features() -> void:
-	_create_pond(Vector2(1740.0, 1120.0), 11.5, _materials["water"])
-	_create_pond(Vector2(2950.0, 1150.0), 13.0, _materials["water"])
-	_create_pond(Vector2(4200.0, 390.0), 10.0, _materials["water_light"])
-	_create_pond(Vector2(4870.0, 1115.0), 12.5, _materials["water"])
-	_create_pond(Vector2(4460.0, 1260.0), 6.0, _materials["water_light"])
+	_create_pond(Vector2(1740.0, 1120.0), 1.65, _materials["water"])
+	_create_pond(Vector2(2950.0, 1150.0), 1.9, _materials["water"])
+	_create_pond(Vector2(4200.0, 390.0), 1.5, _materials["water_light"])
+	_create_pond(Vector2(4870.0, 1115.0), 1.8, _materials["water"])
+	_create_pond(Vector2(4460.0, 1260.0), 0.9, _materials["water_light"])
 
 
 func _create_pond(center: Vector2, radius: float, material: Material) -> void:
-	_add_cylinder(self, radius + 1.0, 0.28, _materials["stone"], Vector3(center.x, -0.10, center.y))
-	_add_cylinder(self, radius, 0.20, material, Vector3(center.x, 0.015, center.y))
+	_add_cylinder(self, radius + 0.12, 0.28, _materials["stone"], Vector3(center.x * 0.01, -0.10, center.y * 0.01))
+	_add_cylinder(self, radius, 0.20, material, Vector3(center.x * 0.01, 0.015, center.y * 0.01))
 	for index in range(4):
 		var angle: float = float(index) * TAU / 4.0
 		var pad := CylinderMesh.new()
 		pad.top_radius = 0.9
 		pad.bottom_radius = 1.0
 		pad.height = 0.05
-		_add_mesh(self, pad, _materials["leaf"], Vector3(center.x + cos(angle) * radius * 0.38, 0.14, center.y + sin(angle) * radius * 0.38))
+		_add_mesh(self, pad, _materials["leaf"], Vector3((center.x + cos(angle) * radius * 38.0) * 0.01, 0.14, (center.y + sin(angle) * radius * 38.0) * 0.01))
 
 
 func _create_field_station() -> void:
-	_add_box(self, Vector3(12.0, 4.4, 7.0), _materials["wood"], Vector3(920.0, 2.2, 600.0))
-	_add_box(self, Vector3(13.0, 0.55, 8.0), _materials["roof"], Vector3(920.0, 4.45, 600.0))
-	_add_box(self, Vector3(1.8, 2.8, 0.24), _materials["bark"], Vector3(920.0, 1.4, 603.62))
-	_add_box(self, Vector3(2.0, 0.16, 0.12), _materials["wood_light"], Vector3(920.0, 2.55, 603.8))
-	_create_npc(Vector3(CAMPKEEPER.x, 0.0, CAMPKEEPER.y), _materials["cloth"], _materials["bark_light"])
+	_add_box(self, Vector3(3.2, 2.4, 2.1), _materials["wood"], Vector3(9.2, 1.2, 6.0))
+	_add_box(self, Vector3(3.5, 0.34, 2.4), _materials["roof"], Vector3(9.2, 2.55, 6.0))
+	_add_box(self, Vector3(0.52, 1.45, 0.12), _materials["bark"], Vector3(9.2, 0.73, 6.22))
+	_add_box(self, Vector3(0.56, 0.12, 0.10), _materials["wood_light"], Vector3(9.2, 1.2, 6.24))
+	_create_npc(_map_point(CAMPKEEPER), _materials["cloth"], _materials["bark_light"])
 
 
 func _create_fenkeeper_station() -> void:
-	_add_box(self, Vector3(8.5, 3.7, 5.5), _materials["wood"], Vector3(FENKEEPER.x, 1.85, FENKEEPER.y))
-	_add_box(self, Vector3(9.2, 0.55, 6.2), _materials["marsh_light"], Vector3(FENKEEPER.x, 3.75, FENKEEPER.y))
-	_add_box(self, Vector3(1.7, 2.5, 0.2), _materials["bark"], Vector3(FENKEEPER.x, 1.25, FENKEEPER.y + 2.82))
-	_add_sphere(self, 0.34, _material(Color("#e9cb83"), 0.4, 0.0, true), Vector3(FENKEEPER.x, 3.0, FENKEEPER.y + 3.0))
-	_create_npc(Vector3(FENKEEPER.x, 0.0, FENKEEPER.y), _materials["teal"], _materials["bark_light"])
+	_add_box(self, Vector3(2.4, 2.0, 1.7), _materials["wood"], _map_point(FENKEEPER) + Vector3(0.0, 1.0, 0.0))
+	_add_box(self, Vector3(2.65, 0.32, 1.95), _materials["marsh_light"], _map_point(FENKEEPER) + Vector3(0.0, 2.08, 0.0))
+	_add_box(self, Vector3(0.5, 1.4, 0.12), _materials["bark"], _map_point(FENKEEPER) + Vector3(0.0, 0.7, 0.85))
+	_add_sphere(self, 0.19, _material(Color("#e9cb83"), 0.4, 0.0, true), _map_point(FENKEEPER) + Vector3(0.0, 2.5, 0.95))
+	_create_npc(_map_point(FENKEEPER), _materials["teal"], _materials["bark_light"])
 	var lantern := OmniLight3D.new()
-	lantern.position = Vector3(FENKEEPER.x, 3.3, FENKEEPER.y + 3.0)
+	lantern.position = _map_point(FENKEEPER) + Vector3(0.0, 2.5, 0.95)
 	lantern.light_color = Color("#f1c97e")
 	lantern.light_energy = 1.6
 	lantern.omni_range = 12.0
@@ -285,7 +285,7 @@ func _create_beacons(discovered_ids: Array) -> void:
 	for beacon in BEACONS:
 		var position: Vector2 = beacon["position"]
 		var beacon_id: String = str(beacon["id"])
-		var at := Vector3(position.x, 0.0, position.y)
+		var at := _map_point(position)
 		_add_cylinder(self, 1.4, 0.45, _materials["stone"], at + Vector3(0.0, 0.22, 0.0))
 		_add_cylinder(self, 0.72, 2.7, _materials["stone_light"], at + Vector3(0.0, 1.75, 0.0))
 		_add_box(self, Vector3(1.8, 0.22, 1.8), _materials["wood_light"], at + Vector3(0.0, 3.05, 0.0))
@@ -303,16 +303,20 @@ func _create_beacons(discovered_ids: Array) -> void:
 
 func _create_region_arch() -> void:
 	for side in [-1.0, 1.0]:
-		_add_box(self, Vector3(0.9, 5.2, 0.9), _materials["wood_light"], Vector3(3900.0, 2.6, 750.0 + side * 4.0))
-	_add_box(self, Vector3(1.1, 0.8, 9.0), _materials["wood"], Vector3(3900.0, 5.0, 750.0))
-	_add_sphere(self, 0.55, _material(Color("#9de8d0"), 0.2, 0.0, true), Vector3(3900.0, 5.9, 750.0))
+		_add_box(self, Vector3(0.9, 5.2, 0.9), _materials["wood_light"], Vector3(39.0, 2.6, 7.5 + side * 0.04))
+	_add_box(self, Vector3(1.1, 0.8, 9.0), _materials["wood"], Vector3(39.0, 5.0, 7.5))
+	_add_sphere(self, 0.55, _material(Color("#9de8d0"), 0.2, 0.0, true), Vector3(39.0, 5.9, 7.5))
 
 
 func _create_boundaries() -> void:
-	for x in [20.0, WORLD_WIDTH - 20.0]:
-		_add_box(self, Vector3(2.0, 0.9, WORLD_DEPTH), _materials["forest_dark"], Vector3(x, 0.45, WORLD_DEPTH * 0.5))
-	for z in [20.0, WORLD_DEPTH - 20.0]:
-		_add_box(self, Vector3(WORLD_WIDTH, 0.9, 2.0), _materials["forest_dark"], Vector3(WORLD_WIDTH * 0.5, 0.45, z))
+	for x in [0.2, 51.8]:
+		_add_box(self, Vector3(0.25, 0.9, 15.0), _materials["forest_dark"], Vector3(x, 0.45, 7.5))
+	for z in [0.2, 14.8]:
+		_add_box(self, Vector3(52.0, 0.9, 0.25), _materials["forest_dark"], Vector3(26.0, 0.45, z))
+
+
+func _map_point(point: Vector2) -> Vector3:
+	return Vector3(point.x * 0.01, 0.0, point.y * 0.01)
 
 
 func _add_box(parent: Node3D, dimensions: Vector3, material: Material, at: Vector3) -> MeshInstance3D:

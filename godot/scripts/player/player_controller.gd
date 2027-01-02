@@ -1,10 +1,10 @@
 extends CharacterBody3D
 
-@export var move_speed: float = 7.4
+@export var move_speed: float = 4.8
 @export var look_sensitivity: float = 0.0032
 
-const WORLD_WIDTH: float = 5200.0
-const WORLD_DEPTH: float = 1500.0
+const WORLD_WIDTH: float = 52.0
+const WORLD_DEPTH: float = 15.0
 const PLAYER_RADIUS: float = 0.55
 
 var _camera_yaw: float = 0.0
@@ -116,6 +116,8 @@ func _create_explorer_model() -> void:
 	_add_sphere(_visual_root, 0.045, boot, Vector3(-0.09, 1.74, 0.245), Vector3(0.55, 0.65, 0.45))
 	_add_sphere(_visual_root, 0.045, boot, Vector3(0.09, 1.74, 0.245), Vector3(0.55, 0.65, 0.45))
 	_add_sphere(_visual_root, 0.065, brass, Vector3(0.04, 1.14, 0.28))
+	_add_box(_visual_root, Vector3(0.22, 0.16, 0.39), boot, Vector3(-0.15, 0.10, 0.08))
+	_add_box(_visual_root, Vector3(0.22, 0.16, 0.39), boot, Vector3(0.15, 0.10, 0.08))
 
 	_left_leg = _make_limb(Vector3(-0.15, 0.65, 0.0), boot, 0.12, 0.47)
 	_right_leg = _make_limb(Vector3(0.15, 0.65, 0.0), boot, 0.12, 0.47)

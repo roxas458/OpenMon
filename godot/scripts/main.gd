@@ -40,7 +40,7 @@ const BOND_SEED_COST: int = 25
 
 @onready var player: CharacterBody2D = $Player
 
-var world_builder: Node3D
+var world_builder
 var repository
 var team
 var encounter_service
@@ -130,6 +130,7 @@ func _ready() -> void:
 	world_builder.set_script(WorldBuilderScript)
 	add_child(world_builder)
 	world_builder.build_world(echo_beacon_service.discovered_ids)
+	world_builder.set_companion(team.get_active_creature())
 	_build_ui()
 	_show_title_screen()
 	last_player_position = _player_world_point()
@@ -175,9 +176,9 @@ func _process(delta: float) -> void:
 		_toggle_inventory()
 		return
 	if Input.is_action_just_pressed("interact"):
-		if _player_world_point().distance_to(CAMPKEEPER_POSITION) <= 92.0:
+		if _player_world_point().distance_to(CAMPKEEPER_POSITION) <= 150.0:
 			_interact_campkeeper()
-		elif _player_world_point().distance_to(FENKEEPER_POSITION) <= 104.0 and current_location == "Moonfen Marsh":
+		elif _player_world_point().distance_to(FENKEEPER_POSITION) <= 165.0 and current_location == "Moonfen Marsh":
 			_interact_fenkeeper()
 		else:
 			var beacon_id: String = _nearest_beacon_id()
@@ -185,8 +186,8 @@ func _process(delta: float) -> void:
 				_interact_echo_beacon(beacon_id)
 
 	if context_hint_label != null:
-		var near_campkeeper: bool = player.position.distance_to(CAMPKEEPER_POSITION) <= 92.0
-		var near_fenkeeper: bool = player.position.distance_to(FENKEEPER_POSITION) <= 104.0 and current_location == "Moonfen Marsh"
+		var near_campkeeper: bool = _player_world_point().distance_to(CAMPKEEPER_POSITION) <= 150.0
+		var near_fenkeeper: bool = _player_world_point().distance_to(FENKEEPER_POSITION) <= 165.0 and current_location == "Moonfen Marsh"
 		var nearby_beacon: String = _nearest_beacon_id()
 		context_hint_label.visible = near_campkeeper or near_fenkeeper or not nearby_beacon.is_empty()
 		if near_campkeeper:
@@ -201,10 +202,12 @@ func _process(delta: float) -> void:
 		_autosave_elapsed = 0.0
 		_save_game()
 
+	if is_instance_valid(world_builder):
+		world_builder.update_companion(player.global_position, player.global_transform.basis, delta)
 	var current_position: Vector2 = _player_world_point()
 	var moonfen_unlocked: bool = RegionAccessServiceScript.is_moonfen_unlocked(echo_beacon_service.discovered_ids.size(), quest_service.completed_ids.has("quest.new_form"))
 	if current_position.x >= RegionAccessServiceScript.MOONFEN_START_X and not moonfen_unlocked:
-		player.position.x = RegionAccessServiceScript.MOONFEN_START_X - 18.0
+		player.position.x = (RegionAccessServiceScript.MOONFEN_START_X - 18.0) * 0.01
 		player.velocity.x = 0.0
 		current_position = _player_world_point()
 		if not _moonfen_gate_hint_shown:
@@ -229,7 +232,7 @@ func _process(delta: float) -> void:
 			_start_random_encounter()
 
 func _player_world_point() -> Vector2:
-	return Vector2(player.position.x, player.position.z)
+	return Vector2(player.position.x * 100.0, player.position.z * 100.0)
 
 
 func _load_or_create_profile() -> void:
@@ -256,12 +259,12 @@ func _load_or_create_profile() -> void:
 		next_instance_index = maxi(1, int(profile.get("next_instance_index", 1)))
 		var saved_x: float = float(profile.get("player_x", 920.0))
 		var saved_y: float = float(profile.get("player_y", 730.0))
-		player.position = Vector3(clampf(saved_x, 30.0, WORLD_WIDTH - 30.0), 0.0, clampf(saved_y, 30.0, WORLD_HEIGHT - 30.0))
+		player.position = Vector3(clampf(saved_x, 30.0, WORLD_WIDTH - 30.0) * 0.01, 0.0, clampf(saved_y, 30.0, WORLD_HEIGHT - 30.0) * 0.01)
 		if team.get_active_creature().is_empty():
 			_add_starter_if_needed()
 		status_message = _tr("Welcome back, %s. Your progress was restored.") % player_name
 	else:
-		player.position = Vector3(920.0, 0.0, 730.0)
+		player.position = Vector3(9.2, 0.0, 7.3)
 		credits = 0
 		inventory_service.add(FIELD_TONIC_ID, 3)
 		inventory_service.add(BOND_SEED_ID, 2)
@@ -773,6 +776,8 @@ func _start_random_encounter() -> void:
 	player.set_physics_process(false)
 	distance_since_encounter = 0.0
 	battle_panel.visible = true
+	world_builder.set_companion_visible(false)
+	world_builder.spawn_encounter_creature(species, player.global_position + player.global_transform.basis * Vector3(0.0, 0.0, 2.6))
 	battle_log_label.text = _tr("A wild %s appeared! Choose a move or try to befriend it.") % _content_name(species)
 	_refresh_battle_ui()
 	_refresh_hud()
@@ -987,6 +992,10 @@ func _finish_battle(outcome: String) -> void:
 		status_message = _tr("Your team is exhausted. Use Rest before exploring again.")
 
 	battle_panel.visible = false
+	if is_instance_valid(world_builder):
+		world_builder.clear_encounter_creature()
+		world_builder.set_companion(team.get_active_creature())
+		world_builder.set_companion_visible(true)
 	battle_session = null
 	capture_bonus = 0
 	player.set_physics_process(true)
@@ -1320,8 +1329,8 @@ func _save_game() -> void:
 	var profile: Dictionary = {
 		"player_name": player_name,
 		"location": current_location,
-		"player_x": player.position.x,
-		"player_y": player.position.z,
+		"player_x": player.position.x * 100.0,
+		"player_y": player.position.z * 100.0,
 		"encounter_count": encounter_count,
 		"next_instance_index": next_instance_index,
 		"credits": credits,
@@ -1598,6 +1607,7 @@ func _choose_starter(species_id: String) -> void:
 		_refresh_hud()
 		return
 	has_existing_save = true
+	world_builder.set_companion(team.get_active_creature())
 	starter_panel.visible = false
 	if menu_backdrop != null:
 		menu_backdrop.visible = false

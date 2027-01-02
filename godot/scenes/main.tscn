@@ -7,4 +7,4 @@
 script = ExtResource("1_main")
 
 [node name="Player" parent="." instance=ExtResource("2_player")]
-position = Vector3(920, 0, 730)
+position = Vector3(9.2, 0, 7.3)

@@ -192,7 +192,7 @@ func _create_mushroom_clusters() -> void:
 			_add_cylinder(self, 0.045, height, stem_material, point + Vector3(0.0,height*0.5,0.0))
 			_add_sphere(self, 0.12, _material(cap_color), point + Vector3(0.0,height,0.0), Vector3(1.0,0.55,1.0))
 			if cluster_index % 4 == 0:
-				_add_sphere(self, 0.035, _material(Color("#c5e7a3"),true), point + Vector3(0.0,height+0.07,0.0))
+				_add_sphere(self, 0.035, _material(Color("#c5e7a3"),0.45,0.0,true), point + Vector3(0.0,height+0.07,0.0))
 
 func _create_material_library() -> void:
 	_materials = {

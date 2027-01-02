@@ -84,8 +84,6 @@ var journal_body_label: Label
 var inventory_panel: PanelContainer
 var inventory_body_label: Label
 var context_hint_label: Label
-var player_portrait: Control
-var wild_portrait: Control
 var settings_panel: PanelContainer
 var title_panel: PanelContainer
 var starter_panel: PanelContainer

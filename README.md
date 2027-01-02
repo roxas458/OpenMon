@@ -68,7 +68,7 @@ OpenMon/
 
 **Phase:** 0.8.0 Creatures Awakened / local pre-alpha.
 
-The 0.7.0 engine update replaces the 2D world and player with a third-person 3D scene, a CharacterBody3D explorer, a mouse-orbit camera, procedural low-poly forests, water, beacons, refuges and marsh boardwalks. The active companion follows the player; wild encounters and battle portraits now use animated 3D creature models. Existing version-3 saves are converted from the previous map coordinates and remain compatible. This is still a local single-player pre-alpha; online co-op, complete authored creature models and audio are not implemented. See [docs/OPENMON_0.8.0.md](docs/OPENMON_0.7.0.md).
+The 0.8.0 update gives all 16 original species their own low-poly silhouette and palette, with a shared animation rig for idle, walking, attacks, hit reactions and fainting. The same catalogue is used by overworld companions, wild encounters, 3D previews and a dedicated battle arena with its own camera and world. The overworld now has instanced meadow grass and flowers, scattered stones and decorative mushroom clusters. Existing version-3 saves remain compatible. This is still a local single-player pre-alpha: online co-op, imported artist-authored creature assets and original audio are not implemented. See [docs/OPENMON_0.8.0.md](docs/OPENMON_0.8.0.md).
 
 ## Getting started
 
